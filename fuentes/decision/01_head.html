@@ -117,6 +117,10 @@ p.lead{color:var(--fg-2);max-width:72ch;margin:0 0 14px}
 /* cabecera decisión */
 .intro{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
 .intro .t{min-width:0;flex:1 1 420px}
+.vin{border:1px solid var(--line);border-left:5px solid var(--marino-2);background:var(--panel);border-radius:var(--r);padding:13px 16px;margin:0 0 16px;box-shadow:var(--sh)}
+.vin b{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--marino-2)}
+.vin p{margin:5px 0 6px;font-size:1rem;line-height:1.5;max-width:80ch}.vin small{color:var(--fg-3);font-size:.78rem}
+.wtx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:.78rem;color:var(--fg-2)}.wtx .inp{max-width:130px}
 .presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .presets .lbl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin-right:4px}
 .chipbtn{background:var(--panel);border:1px solid var(--line-2);color:var(--fg-2);border-radius:999px;padding:5px 11px;font-size:.78rem;font-weight:600;cursor:pointer}
@@ -506,6 +510,8 @@ fieldset.blk{box-shadow:var(--sh)}
     <div class="presets"><label class="lbl" for="preset">Casos tipo</label><select id="preset" class="sel"><option value="">Cargar un ejemplo…</option></select><button class="btn" type="button" id="nuevo">Nuevo caso</button></div>
   </div>
 
+  <div class="vin" id="vin" hidden aria-live="polite"><b>Caso clínico de ejemplo</b><p id="vint"></p><small>Caso ficticio para docencia. Piensa tu respuesta antes de ver la recomendación. Si cambias un dato del formulario, el caso pasa a ser tuyo.</small></div>
+
   <div class="grid">
     <form class="form" id="f" autocomplete="off">
       <fieldset class="blk">
@@ -518,10 +524,20 @@ fieldset.blk{box-shadow:var(--sh)}
 
       <fieldset class="blk step" id="blk-pac">
         <legend>2 · Paciente</legend>
-        <div class="row2">
-          <div class="q"><label class="ql" for="age">Edad</label><div class="inp"><input id="age" name="age" type="number" min="16" max="100" inputmode="numeric"><span>años</span></div></div>
-          <div class="q"><label class="ql" for="wt">Peso</label><div class="inp"><input id="wt" name="wt" type="number" min="30" max="200" inputmode="decimal"><span>kg</span></div></div>
+        <div class="q"><span class="ql">Edad <small>(años)</small></span><div class="seg" id="q-age">
+          <input type="radio" name="ager" id="a16" value="a16"><label for="a16">16–34</label>
+          <input type="radio" name="ager" id="a35" value="a35"><label for="a35">35–49</label>
+          <input type="radio" name="ager" id="a50" value="a50"><label for="a50">50–64<small>riesgo CV con JAK</small></label>
+          <input type="radio" name="ager" id="a65" value="a65"><label for="a65">65–74<small>adulto mayor</small></label>
+          <input type="radio" name="ager" id="a75" value="a75"><label for="a75">≥75<small>adulto mayor</small></label>
+        </div></div>
+        <div class="q"><span class="ql">Peso <small>(kg, opcional; cortes de ustekinumab y golimumab)</small></span><div class="seg" id="q-wt">
+          <input type="radio" name="wr" id="w1" value="w1"><label for="w1">≤55</label>
+          <input type="radio" name="wr" id="w2" value="w2"><label for="w2">56–79</label>
+          <input type="radio" name="wr" id="w3" value="w3"><label for="w3">80–85</label>
+          <input type="radio" name="wr" id="w4" value="w4"><label for="w4">&gt;85</label>
         </div>
+        <div class="wtx"><label for="wt">Peso exacto, para calcular dosis por kilo</label><div class="inp"><input id="wt" name="wt" type="number" min="30" max="200" inputmode="decimal"><span>kg</span></div></div></div>
         <div class="q"><span class="ql">Sexo y etapa reproductiva</span><div class="seg">
           <input type="radio" name="sex" id="sx-f" value="F"><label for="sx-f">Mujer</label>
           <input type="radio" name="sex" id="sx-m" value="M"><label for="sx-m">Hombre</label>
@@ -1017,6 +1033,7 @@ fieldset.blk{box-shadow:var(--sh)}
   <details class="more"><summary>Cambios de esta herramienta <small>diciembre 2026</small></summary><div class="box"><ul class="why">
     <li class="n"><b>28 dic 2026.</b> CU: vedolizumab sube tras falla a adalimumab o golimumab (EFFICACI). EC perianal: guselkumab (FUZION) y ustekinumab (GETAID) pasan a alternativa; mirikizumab baja por falta de datos. Colitis aguda grave: dosis de tofacitinib e infliximab ajustadas a los ensayos. Embarazo según el consenso global 2025.</li>
     <li class="n"><b>28 dic 2026.</b> Nuevo escenario de remisión en CU y EC. Situación en Chile por enfermedad. En investigación y guías al día, con PANCCO 2026.</li>
+    <li class="n"><b>28 dic 2026.</b> 14 casos clínicos nuevos (24 en total), agrupados por enfermedad y con viñeta. EC con absceso: el corticoide pasa a «Evitar» hasta drenar. TBC latente: aviso en cada fármaco. Edad y peso por rangos, con peso exacto opcional.</li>
     <li class="n"><b>2 nov 2026.</b> Predictores en colitis aguda grave. <b>21 oct 2026.</b> Metas STRIDE-III.</li>
   </ul></div></details>
   <ol class="refs" id="refs"></ol>

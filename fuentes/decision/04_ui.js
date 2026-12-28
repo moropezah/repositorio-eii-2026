@@ -4,25 +4,45 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const F=$("#f");
 let onlyChile=false, lastR=null, lastC=null;
 
+/* Edad y peso por rangos: el motor usa un valor representativo; los cortes son los que cambian la conducta */
+const AGER=[["a16",16,"16–34",25],["a35",35,"35–49",42],["a50",50,"50–64",57],["a65",65,"65–74",70],["a75",75,"≥75",78]];
+const WR=[["w1",55,"≤55",50],["w2",79.9999,"56–79",70],["w3",85,"80–85",82],["w4",1e9,">85",95]];
+const ageK=a=>{let k="";AGER.forEach(x=>{if(a>=x[1])k=x[0]});return k};
+const wtK=w=>w?WR.find(x=>w<=x[1])[0]:"";
+function calcTx(id,c){const d=D[id];if(c.wt)return d.calc(c.wt);const z=WR.find(x=>x[0]===c.wr);return z&&(id==="ust"||id==="gol")?d.calc(z[3]):d.calc(0)}
 const OPT=["b2","b2l","b3","preg","tpmt","asuc","ipaa","tnfw"];
 const DEF={ipaa:"no",dz:"ec",ext:"E3",sev:"moderada",asuc:"ingreso",loc:"L1",beh:"B1",b2:"inflamatoria",b2l:"corta",b3:"fistula",pa:"no",act:"moderada",hist:"naive",tnff:"primaria",tnfw:"nd",sex:"M",preg:"no",tpmt:"nd"};
 const PRESETS=[
- {k:"ec70",l:"EC ileal leve · 70 años",v:{dz:"ec",loc:"L1",beh:"B1",pa:"no",act:"leve",hist:"naive",age:70,wt:72,sex:"M",preg:"no",co:["hta"],eim:[],ecr:[],tpmt:"nd"}},
- {k:"cu32",l:"CU E3 corticodependiente · 32 años",v:{dz:"cu",ext:"E3",sev:"moderada",hist:"corticodep",age:32,wt:61,sex:"F",preg:"deseo",cur:["joven"],co:[],eim:["art1"],tpmt:"normal"}},
- {k:"asuc",l:"Colitis aguda grave · día 3",v:{dz:"cu",ext:"E3",sev:"asuc",asuc:"d3noresp",hist:"naive",age:44,wt:58,sex:"F",preg:"no",cur:["pcr","mayo3"],co:[],eim:[],tpmt:"nd"}},
- {k:"peri",l:"EC perianal compleja · 26 años",v:{dz:"ec",loc:"L3",beh:"B1",pa:"compleja",act:"moderada",hist:"naive",age:26,wt:64,sex:"M",preg:"no",ecr:["joven"],co:[],eim:[],tpmt:"normal"}},
- {k:"cu68",l:"CU post anti-TNF · 68 años, riesgo CV",v:{dz:"cu",ext:"E2",sev:"grave",hist:"tnf",tnff:"primaria",age:68,wt:80,sex:"M",preg:"no",cur:[],co:["tabaco","hta","dlp"],eim:[],tpmt:"nd"}},
- {k:"b2",l:"EC estenosante mixta",v:{dz:"ec",loc:"L1",beh:"B2",b2:"mixta",b2l:"corta",pa:"no",act:"moderada",hist:"naive",age:38,wt:66,sex:"F",preg:"no",ecr:["ulceras"],co:[],eim:["axial"],tpmt:"nd"}},
- {k:"pouch",l:"Reservorio · pouchitis refractaria",v:{dz:"cu",ipaa:"si",pch:"carp",age:41,wt:68,sex:"M",preg:"no",cur:[],co:[],eim:[],tpmt:"nd"}},
- {k:"emb",l:"CU en embarazo",v:{dz:"cu",ext:"E2",sev:"moderada",hist:"falla5asa",age:30,wt:64,sex:"F",preg:"embarazo",cur:[],co:[],eim:[],tpmt:"nd"}},
- {k:"cuada",l:"CU con falla a adalimumab · 39 años",v:{dz:"cu",ext:"E3",sev:"moderada",hist:"tnf",tnff:"inmuno",tnfw:"sc",age:39,wt:70,sex:"M",preg:"no",cur:[],co:[],eim:[],tpmt:"nd"}},
- {k:"rem",l:"EC en remisión con infliximab + azatioprina",v:{dz:"ec",loc:"L3",beh:"B1",pa:"no",act:"remision",hist:"fallaImm",age:35,wt:68,sex:"F",preg:"no",ecr:[],co:[],eim:[],tpmt:"nd"}}
+ {k:"ec70",g:"ec",t:"Hombre de 70 años, hipertenso, con dolor en fosa ilíaca derecha y 3 deposiciones blandas al día desde hace 2 meses. Ileocolonoscopía: aftas en íleon terminal, sin estenosis. Nunca ha recibido tratamiento. ¿Con qué partes?",l:"EC ileal leve · 70 años",v:{dz:"ec",loc:"L1",beh:"B1",pa:"no",act:"leve",hist:"naive",age:70,wt:72,sex:"M",preg:"no",co:["hta"],eim:[],ecr:[],tpmt:"nd"}},
+ {k:"cu32",g:"cu",t:"Mujer de 32 años con CU extensa. Recae cada vez que baja la prednisona de 10 mg. Tiene artralgias que siguen a los brotes y quiere embarazarse este año. ¿Qué mantención eliges?",l:"CU E3 corticodependiente · 32 años",v:{dz:"cu",ext:"E3",sev:"moderada",hist:"corticodep",age:32,wt:61,sex:"F",preg:"deseo",cur:["joven"],co:[],eim:["art1"],tpmt:"normal"}},
+ {k:"asuc",g:"cu",t:"Mujer de 44 años hospitalizada por colitis aguda grave. Al día 3 de corticoide EV sigue con 9 deposiciones con sangre y PCR elevada; Mayo endoscópico 3. Nunca ha usado biológicos. ¿Qué rescate indicas hoy?",l:"Colitis aguda grave · día 3",v:{dz:"cu",ext:"E3",sev:"asuc",asuc:"d3noresp",hist:"naive",age:44,wt:58,sex:"F",preg:"no",cur:["pcr","mayo3"],co:[],eim:[],tpmt:"nd"}},
+ {k:"peri",g:"ec",t:"Hombre de 26 años con EC ileocolónica recién diagnosticada y fístula perianal compleja con supuración. Sin tratamiento previo. ¿Cuál es el orden de los pasos?",l:"EC perianal compleja · 26 años",v:{dz:"ec",loc:"L3",beh:"B1",pa:"compleja",act:"moderada",hist:"naive",age:26,wt:64,sex:"M",preg:"no",ecr:["joven"],co:[],eim:[],tpmt:"normal"}},
+ {k:"cu68",g:"cu",t:"Hombre de 68 años con CU izquierda grave, fumador, hipertenso y con dislipidemia. No respondió a la inducción con un anti-TNF. ¿Qué clase eliges y cuál evitas?",l:"CU post anti-TNF · 68 años, riesgo CV",v:{dz:"cu",ext:"E2",sev:"grave",hist:"tnf",tnff:"primaria",age:68,wt:80,sex:"M",preg:"no",cur:[],co:["tabaco","hta","dlp"],eim:[],tpmt:"nd"}},
+ {k:"b2",g:"ec",t:"Mujer de 38 años con EC ileal, úlceras profundas y una estenosis corta con componente inflamatorio y fibrótico. Además tiene lumbalgia inflamatoria por espondiloartritis axial. ¿Fármaco, balón o ambos?",l:"EC estenosante mixta",v:{dz:"ec",loc:"L1",beh:"B2",b2:"mixta",b2l:"corta",pa:"no",act:"moderada",hist:"naive",age:38,wt:66,sex:"F",preg:"no",ecr:["ulceras"],co:[],eim:["axial"],tpmt:"nd"}},
+ {k:"pouch",g:"po",t:"Hombre de 41 años con reservorio ileal por CU. Lleva más de 4 semanas con urgencia y 12 deposiciones al día pese a ciprofloxacino y metronidazol. ¿Cómo sigues?",l:"Reservorio · pouchitis refractaria",v:{dz:"cu",ipaa:"si",pch:"carp",age:41,wt:68,sex:"M",preg:"no",cur:[],co:[],eim:[],tpmt:"nd"}},
+ {k:"emb",g:"cu",t:"Mujer de 30 años, embarazada, con CU izquierda moderada que no responde a mesalazina en dosis plena. ¿Qué inicias y qué le explicas sobre el recién nacido?",l:"CU en embarazo",v:{dz:"cu",ext:"E2",sev:"moderada",hist:"falla5asa",age:30,wt:64,sex:"F",preg:"embarazo",cur:[],co:[],eim:[],tpmt:"nd"}},
+ {k:"cuada",g:"cu",t:"Hombre de 39 años con CU extensa que pierde respuesta a adalimumab: nivel indetectable y anticuerpos altos. ¿Pasas a infliximab o cambias de mecanismo?",l:"CU con falla a adalimumab · 39 años",v:{dz:"cu",ext:"E3",sev:"moderada",hist:"tnf",tnff:"inmuno",tnfw:"sc",age:39,wt:70,sex:"M",preg:"no",cur:[],co:[],eim:[],tpmt:"nd"}},
+ {k:"rem",g:"ec",t:"Mujer de 35 años con EC ileocolónica, 2 años en remisión clínica y endoscópica con infliximab y azatioprina. Pregunta si puede dejar uno de los dos. ¿Cuál retiras primero?",l:"EC en remisión con infliximab + azatioprina",v:{dz:"ec",loc:"L3",beh:"B1",pa:"no",act:"remision",hist:"fallaImm",age:35,wt:68,sex:"F",preg:"no",ecr:[],co:[],eim:[],tpmt:"nd"}},
+ {k:"cuproc",g:"cu",t:"Hombre de 34 años con sangrado rectal y tenesmo desde hace 3 semanas, sin compromiso general. Colonoscopía: inflamación limitada al recto, Mayo endoscópico 1. Sin tratamiento previo. ¿Qué vía de administración eliges?",l:"Proctitis leve · 34 años",v:{dz:"cu",ext:"E1",sev:"leve",hist:"naive",age:34,wt:75,sex:"M",preg:"no",cur:[],co:[],eim:[],tpmt:"nd"}},
+ {k:"cucep",g:"cu",t:"Hombre de 29 años con CU extensa y colangitis esclerosante primaria. Mantiene síntomas leves y calprotectina alta pese a mesalazina oral y rectal en dosis plena. ¿Escalas? ¿Cada cuánto le pides colonoscopía?",l:"CU con CEP · falla a mesalazina",v:{dz:"cu",ext:"E3",sev:"leve",hist:"falla5asa",age:29,wt:66,sex:"M",preg:"no",cur:["joven"],co:[],eim:["cep"],tpmt:"nd"}},
+ {k:"cuonc",g:"cu",t:"Mujer de 52 años con CU izquierda corticodependiente. Terminó hace 3 años el tratamiento de un cáncer de mama y está en control con oncología. ¿Qué terapia avanzada prefieres?",l:"CU con cáncer de mama hace 3 años",v:{dz:"cu",ext:"E2",sev:"moderada",hist:"corticodep",age:52,wt:63,sex:"F",preg:"no",cur:[],co:["neo5"],eim:[],tpmt:"nd"}},
+ {k:"cuoral",g:"cu",t:"Hombre de 45 años con CU extensa y actividad grave ambulatoria, sin biológicos previos. Pide un tratamiento oral. En el ECG tiene un bloqueo AV de segundo grado sin marcapasos. ¿Cuál de los orales puedes usar?",l:"CU grave que prefiere vía oral · bloqueo AV",v:{dz:"cu",ext:"E3",sev:"grave",hist:"naive",age:45,wt:78,sex:"M",preg:"no",cur:["mayo3"],co:["oral", "bradi"],eim:[],tpmt:"nd"}},
+ {k:"curem",g:"cu",t:"Hombre de 40 años con CU extensa, 3 años en remisión con infliximab en monoterapia, calprotectina de 40 µg/g y Mayo endoscópico 0. Quiere suspenderlo. ¿Qué le respondes?",l:"CU en remisión que quiere suspender infliximab",v:{dz:"cu",ext:"E3",sev:"remision",hist:"corticodep",age:40,wt:80,sex:"M",preg:"no",cur:[],co:[],eim:[],tpmt:"nd"}},
+ {k:"cufalla",g:"cu",t:"Mujer de 37 años con colitis aguda grave refractaria a corticoides. Siete días después de infliximab sigue con sangrado y albúmina de 2,3 g/dL. ¿Tercera línea o cirugía?",l:"Colitis aguda grave · falla al rescate",v:{dz:"cu",ext:"E3",sev:"asuc",hist:"naive",age:37,wt:55,sex:"F",preg:"no",cur:["pcr", "mayo3", "hosp"],co:[],eim:[],tpmt:"nd",asuc:"falla"}},
+ {k:"ecabs",g:"ec",t:"Hombre de 31 años, fumador, con EC ileal. Consulta por fiebre y masa en fosa ilíaca derecha. TC: absceso de 4 cm vecino al íleon. ¿Cuándo empiezas la terapia avanzada?",l:"EC con absceso intraabdominal",v:{dz:"ec",loc:"L1",beh:"B3",pa:"no",act:"grave",hist:"naive",age:31,wt:62,sex:"M",preg:"no",ecr:["ulceras"],co:["tabaco", "infAct"],eim:[],tpmt:"nd",b3:"absceso"}},
+ {k:"ecpost",g:"ec",t:"Hombre de 42 años, fumador, con segunda resección ileocólica hace 4 semanas. Está asintomático. ¿Profilaxis ahora o esperas la colonoscopía?",l:"EC operada · alto riesgo de recurrencia",v:{dz:"ec",loc:"L1",beh:"B1",pa:"no",act:"remision",hist:"fallaImm",age:42,wt:71,sex:"M",preg:"no",ecr:["cirugia"],co:["tabaco"],eim:[],tpmt:"nd",postop:true}},
+ {k:"ecpe2",g:"ec",t:"Mujer de 33 años con EC ileocolónica y fístula perianal compleja con setón. No respondió a infliximab con nivel adecuado. ¿Qué opción tiene un ensayo clínico que la respalde?",l:"EC perianal compleja · falla a infliximab",v:{dz:"ec",loc:"L3",beh:"B1",pa:"compleja",act:"moderada",hist:"tnf",age:33,wt:60,sex:"F",preg:"no",ecr:["ulceras"],co:[],eim:[],tpmt:"nd",tnff:"primaria"}},
+ {k:"ecmei",g:"ec",t:"Hombre de 36 años con EC colónica moderada, lumbalgia inflamatoria con sacroilitis en RM y dos episodios de uveítis anterior. Sin tratamiento previo. ¿Qué clase cubre todo?",l:"EC colónica con espondiloartritis y uveítis",v:{dz:"ec",loc:"L2",beh:"B1",pa:"no",act:"moderada",hist:"naive",age:36,wt:74,sex:"M",preg:"no",ecr:["mei"],co:[],eim:["axial", "uveitis"],tpmt:"nd"}},
+ {k:"ecem",g:"ec",t:"Mujer de 40 años con esclerosis múltiple y EC ileocolónica corticodependiente. ¿Qué clase está contraindicada y con qué la reemplazas?",l:"EC con esclerosis múltiple",v:{dz:"ec",loc:"L3",beh:"B1",pa:"no",act:"moderada",hist:"corticodep",age:40,wt:64,sex:"F",preg:"no",ecr:[],co:["desmiel"],eim:[],tpmt:"nd"}},
+ {k:"ectbc",g:"ec",t:"Hombre de 45 años con EC ileocolónica corticodependiente. En el tamizaje: IGRA positivo con radiografía normal y anti-HBc positivo con HBsAg negativo. ¿Qué puedes iniciar sin esperar?",l:"EC con TBC latente y anti-HBc positivo",v:{dz:"ec",loc:"L3",beh:"B1",pa:"no",act:"moderada",hist:"corticodep",age:45,wt:77,sex:"M",preg:"no",ecr:[],co:[],eim:[],tpmt:"nd",ser:{"tbc": "lat", "vhb": "res", "vhc": "neg", "vih": "neg"}}},
+ {k:"ecmul",g:"ec",t:"Mujer de 48 años con EC ileocolónica activa. Falló a infliximab con nivel adecuado y luego a vedolizumab y ustekinumab. ¿Qué queda y cuándo hablas con cirugía?",l:"EC refractaria a varios mecanismos",v:{dz:"ec",loc:"L3",beh:"B1",pa:"no",act:"moderada",hist:"multi",age:48,wt:57,sex:"F",preg:"no",ecr:["ulceras", "extenso"],co:[],eim:[],tpmt:"nd",tnff:"farmaco"}},
+ {k:"pocd",g:"po",t:"Mujer de 46 años con reservorio ileal hace 6 años. Aparece una fístula perianal y la endoscopía muestra ileítis sobre el reservorio. ¿Cómo la clasificas y qué inicias?",l:"Reservorio con enfermedad tipo Crohn",v:{dz:"cu",ipaa:"si",pch:"cldp",age:46,wt:61,sex:"F",preg:"no",cur:[],co:[],eim:[],tpmt:"nd"}}
 ];
 
 function readForm(){
   const fd=new FormData(F), g=n=>fd.get(n)||(OPT.includes(n)?DEF[n]:null);
   const c={ipaa:g("ipaa"),pch:g("pch"),dz:g("dz"),ext:g("ext"),sev:g("sev"),asuc:g("asuc"),loc:g("loc"),l4:!!fd.get("l4"),beh:g("beh"),b2:g("b2"),b2l:g("b2l"),b3:g("b3"),pa:g("pa"),act:g("act"),postop:!!fd.get("postop"),hist:g("hist"),tnff:g("tnff"),tnfw:g("tnfw"),sex:g("sex"),preg:g("preg"),tpmt:g("tpmt"),
-    age:parseInt(fd.get("age"))||0,wt:parseFloat(fd.get("wt"))||0,cur:fd.getAll("cur"),ecr:fd.getAll("ecr"),co:fd.getAll("co"),eim:fd.getAll("eim")};
+    age:(AGER.find(x=>x[0]===fd.get("ager"))||[])[3]||0,ageL:(AGER.find(x=>x[0]===fd.get("ager"))||[])[2]||"",wt:parseFloat(fd.get("wt"))||0,wr:fd.get("wr")||"",cur:fd.getAll("cur"),ecr:fd.getAll("ecr"),co:fd.getAll("co"),eim:fd.getAll("eim")};
   c.asucSet=!!fd.get("asuc");
   const SER={vhb:{pos:"hbsag",res:"antihbc",neg:"vhbNoInm"},tbc:{lat:"tbcl",act:"tbcAct"},vhc:{pos:"vhc"},vih:{pos:"vih"},vzv:{neg:"vzvneg"},ebv:{neg:"ebvneg"}};
   const SERN={vhb:"VHB",tbc:"TBC",vhc:"VHC",vih:"VIH",vzv:"VVZ",ebv:"VEB"};
@@ -35,8 +55,9 @@ function setForm(v){
   F.reset();
   const o=Object.assign({},DEF,v);
   ["ipaa","pch","dz","ext","sev","asuc","loc","beh","b2","b2l","b3","pa","act","hist","tnff","tnfw","sex","preg","tpmt"].forEach(n=>{const el=F.querySelector(`input[name="${n}"][value="${o[n]}"]`);if(el)el.checked=true});
-  $("#age").value=o.age||"";$("#wt").value=o.wt||"";
+  $("#wt").value="";[ageK(o.age||0),wtK(o.wt)].forEach(k=>{if(k)$("#"+k).checked=true});
   ["cur","ecr","co","eim"].forEach(n=>(o[n]||[]).forEach(val=>{const el=F.querySelector(`input[name="${n}"][value="${val}"]`);if(el)el.checked=true}));
+  Object.entries(o.ser||{}).forEach(([k,x])=>{const el=F.querySelector(`input[name="s_${k}"][value="${x}"]`);if(el)el.checked=true});
   if(o.l4)$("#l4").checked=true; if(o.postop)$("#postop").checked=true;
 }
 function progress(c){
@@ -51,7 +72,7 @@ function vis(c){
   $("#blk-pac").hidden=!p.s1;
   $("#blk-cu").hidden=!(p.s2&&c.dz==="cu");$("#blk-ec").hidden=!(p.s2&&c.dz==="ec");
   $("#blk-lin").hidden=!p.s3||p.pouch;$("#blk-co").hidden=!p.s4;$("#blk-mei").hidden=!p.s4;
-  const nx=!p.s1?"":!p.s2?"Ingresa edad y sexo para continuar.":!p.s3?(p.pouch?"Elige el trastorno del reservorio.":"Completa el fenotipo para continuar."):!p.s4?"Indica la línea terapéutica para ver la recomendación.":"";
+  const nx=!p.s1?"":!p.s2?"Elige rango de edad y sexo para continuar.":!p.s3?(p.pouch?"Elige el trastorno del reservorio.":"Completa el fenotipo para continuar."):!p.s4?"Indica la línea terapéutica para ver la recomendación.":"";
   $("#nexthint").textContent=nx;
   $$("[data-cnt]").forEach(el=>{const g=el.dataset.cnt;if(g==="ser"){const n=document.querySelectorAll('#g-ser input[type=radio]:checked:not([value="nd"])').length;el.textContent=n?`${n}/6 registradas`:"";return}const n=document.querySelectorAll(`#g-${g} input[type=checkbox]:checked`).length;el.textContent=n?n+" marcado"+(n>1?"s":""):""});
   ["q-ext","q-sev","q-cur"].forEach(i=>$("#"+i).hidden=p.pouch);$("#q-pch").hidden=!p.pouch;
@@ -186,7 +207,7 @@ function openFicha(id,ph){
   b+=`<div class="fs"><h5>Chile</h5><p>${esc(d.chileTx||CHILE[d.chile][2])}</p></div>`;
   ["cu","ec"].forEach(z=>{const x=d[z];if(!x)return;b+=`<div class="fs"><h5>Dosis · ${z==="cu"?"colitis ulcerosa":"enfermedad de Crohn"}</h5><dl class="kv"><dt>Inducción</dt><dd>${esc(x.ind)}</dd><dt>Mantención</dt><dd>${esc(x.mant)}</dd><dt>Intensificación</dt><dd>${esc(x.int)}</dd></dl></div>`});
   if(d.pouch)b+=`<div class="fs"><h5>Dosis · reservorio ileal</h5><dl class="kv"><dt>Inducción</dt><dd>${esc(d.pouch.ind)}</dd><dt>Mantención</dt><dd>${esc(d.pouch.mant)}</dd><dt>Escalamiento</dt><dd>${esc(d.pouch.int)}</dd></dl></div>`;
-  b+=`<div class="fs"><h5>Para la receta</h5><div class="rx"><ul>${d.pres.map(p=>`<li>${esc(p)}</li>`).join("")}</ul><div class="calc">${esc(d.calc(c.wt))}${c.wt?` <span style="color:var(--fg-3)">(peso ${c.wt} kg)</span>`:""}</div></div><p class="note" style="margin-top:6px">Presentaciones habituales; confirmar disponibilidad en farmacia.</p></div>`;
+  b+=`<div class="fs"><h5>Para la receta</h5><div class="rx"><ul>${d.pres.map(p=>`<li>${esc(p)}</li>`).join("")}</ul><div class="calc">${esc(calcTx(id,c))}${c.wt?` <span style="color:var(--fg-3)">(peso ${c.wt} kg)</span>`:c.wr&&(id==="ust"||id==="gol")?` <span style="color:var(--fg-3)">(rango ${esc(WR.find(x=>x[0]===c.wr)[2])} kg)</span>`:""}</div></div><p class="note" style="margin-top:6px">Presentaciones habituales; confirmar disponibilidad en farmacia.</p></div>`;
   b+=`<div class="fs"><h5>Cinética · cuánto esperar</h5><p>${esc(d.kinTx||"")}</p>${["cu","ec"].map(z=>d.kin&&d.kin[z]?`<p style="margin:8px 0 0;font-size:.74rem;font-weight:700;color:var(--fg-3)">${z==="cu"?"CU":"EC"}</p>${kinBar(d.kin[z],Math.max(16,(d.kin[z].ext||d.kin[z].ev)+2))}`:"").join("")}</div>`;
   b+=`<div class="fs"><h5>Niveles (TDM)</h5><p>${esc(d.tdm)}</p></div>`;
   b+=`<div class="fs"><h5>En el control</h5><div class="ae">${d.ae.map(([l,t])=>`<div class="${l}"><b>${l==="e"?"Esperable":l==="v"?"Vigilar":"Suspender"}</b><span>${esc(t)}</span></div>`).join("")}</div></div>`;
@@ -395,12 +416,13 @@ $("#tema").addEventListener("click",()=>{const r=document.documentElement;const 
 try{const t=localStorage.getItem("eii-tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}
 
 /* ---------- eventos ---------- */
-$("#preset").insertAdjacentHTML("beforeend",PRESETS.map(p=>`<option value="${p.k}">${esc(p.l)}</option>`).join(""));
-$("#preset").addEventListener("change",e=>{const p=PRESETS.find(x=>x.k===e.target.value);if(!p){newCase();return}setForm(p.v);$$("details.grp").forEach(d=>d.open=!!d.querySelector('input[type=checkbox]:checked, input[type=radio]:checked:not([value="nd"])'));render()});
+$("#preset").insertAdjacentHTML("beforeend",[["cu","Colitis ulcerosa"],["ec","Enfermedad de Crohn"],["po","Reservorio ileal"]].map(([g,n])=>`<optgroup label="${n}">${PRESETS.filter(p=>p.g===g).map(p=>`<option value="${p.k}">${esc(p.l)}</option>`).join("")}</optgroup>`).join(""));
+function vineta(p){const e=$("#vin");e.hidden=!p;$("#vint").textContent=p?p.t:""}
+$("#preset").addEventListener("change",e=>{const p=PRESETS.find(x=>x.k===e.target.value);if(!p){newCase();return}setForm(p.v);vineta(p);$$("details.grp").forEach(d=>d.open=!!d.querySelector('input[type=checkbox]:checked, input[type=radio]:checked:not([value="nd"])'));render()});
 $("#nuevo").addEventListener("click",newCase);
-function newCase(){F.reset();$("#preset").value="";$$("details.grp").forEach(d=>d.open=false);render();window.scrollTo(0,0)}
-F.addEventListener("change",()=>{render()});
-F.addEventListener("input",e=>{if(e.target.type==="number")render()});
+function newCase(){F.reset();vineta(null);$("#preset").value="";$$("details.grp").forEach(d=>d.open=false);render();window.scrollTo(0,0)}
+F.addEventListener("change",e=>{if(e.target.name==="wr"&&wtK(parseFloat($("#wt").value))!==e.target.value)$("#wt").value="";if(!$("#vin").hidden){vineta(null);$("#preset").value=""}render()});
+F.addEventListener("input",e=>{if(e.target.type==="number"){if(e.target.id==="wt"){const k=wtK(parseFloat(e.target.value));$$('input[name="wr"]').forEach(x=>x.checked=x.value===k)}render()}});
 F.addEventListener("submit",e=>e.preventDefault());
 document.addEventListener("click",e=>{
   const f=e.target.closest("[data-ficha]");if(f){openFicha(f.dataset.ficha,f.dataset.ph||null);return}

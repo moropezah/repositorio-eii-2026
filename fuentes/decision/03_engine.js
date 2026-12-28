@@ -30,7 +30,7 @@ function evaluate(c){
     R.tags.push([ecRisk?"risk":"",ecRisk?"Alto riesgo de progresión":"Bajo riesgo de progresión"]);
   }
   if(!pouch&&c.hist)R.tags.push(["",({naive:"Sin tratamiento previo",falla5asa:"Falla a 5-ASA/budesonida",corticodep:"Corticodependiente",corticorref:"Corticorrefractario",fallaImm:"Falla a inmunomodulador",tnf:"Expuesto a anti-TNF",multi:"Falla a ≥2 mecanismos"})[c.hist]]);
-  if(age)R.tags.push([age>=65?"risk":"",age+" años"]);
+  if(age)R.tags.push([age>=65?"risk":"",(c.ageL||age)+" años"]);
   if(c.preg!=="no"&&c.sex==="F")R.tags.push(["risk",({deseo:"Deseo de embarazo",embarazo:"Embarazada",lactancia:"Lactancia"})[c.preg]]);
 
   /* ---------- alertas transversales ---------- */
@@ -441,6 +441,7 @@ function evaluate(c){
       if(has("linfoma"))down(it,"evit","Linfoma previo");
       if(has("cpnm")||has("melanoma"))down(it,"prec","Antecedente de cáncer de piel: vigilancia dermatológica");
       if(has("erc")&&id==="tofa")warn(it,"ERC: reducir a 5 mg c/12 h si TFG <30");
+      if(age>=75&&id==="fil")warn(it,"≥75 años: 100 mg/d");
       if(has("erc")&&id==="fil")warn(it,"ERC: 100 mg/d");
       if(has("hepato"))down(it,"prec","Hepatopatía: evitar en daño hepático grave");
       if(has("infRec")||has("fragil"))down(it,"prec","Fragilidad o infecciones graves: ↑ infecciones serias");
@@ -460,6 +461,12 @@ function evaluate(c){
       if(has("desmiel"))pos(it,"Los S1P se usan en esclerosis múltiple");
     }
     if(has("tbcAct")){if(isT||isJ)down(it,"evit","TBC activa: no iniciar hasta completar el tratamiento inicial (ECCO infecciones 2026)",1);else if(["int","p40","p19","s1p","imm","cni"].includes(k)||id==="pred"||id==="mpred")down(it,"prec","TBC activa: coordinar con infectología")}
+    if(has("tbcl")){if(isT||isJ)warn(it,"TBC latente: iniciar tras ≥3–4 semanas de tratamiento de la TBC latente (ECCO infecciones 2026)");else if(safe||isS)pos(it,"TBC latente: puede iniciarse en paralelo al tratamiento (ECCO infecciones 2026)")}
+    const abs=c.dz==="ec"&&((c.beh==="B3"&&c.b3==="absceso")||c.pa==="absceso");
+    if(abs){
+      if(["pred","mpred","bud_cir"].includes(id)&&it.ph==="Puente")down(it,"evit","Absceso sin drenar: no iniciar corticoide; primero antibiótico y drenaje");
+      else if(["tnf","jak","int","p40","p19","imm"].includes(k)&&!has("infAct"))warn(it,"Absceso: diferir el inicio hasta drenar y controlar la infección");
+    }
     if(has("infAct")&&["tnf","jak","int","p40","p19","s1p","imm","cni"].includes(k))warn(it,"Infección activa: diferir el inicio hasta controlarla");
     if(isS&&has("vzvneg"))down(it,"prec","VVZ no inmune: vacunar y esperar 4 semanas antes de iniciar");
     if(isT){
