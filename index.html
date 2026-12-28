@@ -311,7 +311,7 @@ figure.lam.sinimg figcaption{border-top:0;border-left:3px solid var(--acento,#b0
 
     <div class="cifras">
       <div><b>15</b><small>moléculas y biosimilares aprobados en el mundo</small></div>
-      <div><b>9</b><small>con registro sanitario en Chile</small></div>
+      <div><b>11</b><small>con registro sanitario en Chile para EII</small></div>
       <div><b>5</b><small>financiadas por la Ley Ricarte Soto — solo anti-TNF y biosimilares</small></div>
       <div><b>5.246</b><small>pacientes con EII en biológico LRS a mayo 2026</small></div>
       <div><b>3.973</b><small>pacientes en el registro ChilEii</small></div>
@@ -392,7 +392,8 @@ figure.lam.sinimg figcaption{border-top:0;border-left:3px solid var(--acento,#b0
 <div class="tw"><table class="t"><caption>Historial del repositorio</caption>
 <thead><tr><th style="width:120px">Fecha</th><th style="width:150px">Módulo</th><th>Cambio</th></tr></thead>
 <tbody>
-<tr><td><strong>28 dic 2026</strong></td><td>Decisión (06)</td><td><strong>Evidencia y acceso al día.</strong> Se incorporan EFFICACI (vedolizumab sobre infliximab tras falla a adalimumab o golimumab en CU), FUZION y el ensayo de GETAID en EC perianal, y los ensayos recientes de colitis aguda grave. Nuevo escenario de remisión y desescalada en CU y EC, embarazo según el consenso global 2025, situación en Chile por enfermedad, pipeline a diciembre y guías PANCCO 2026. Se suman 14 casos clínicos de ejemplo (24 en total) y la edad y el peso se eligen por rangos.</td></tr>
+<tr><td><strong>28 dic 2026</strong></td><td>Decisión (06)</td><td><strong>Evidencia y acceso al día.</strong> Se incorporan EFFICACI (vedolizumab sobre infliximab tras falla a adalimumab o golimumab en CU), FUZION y el ensayo de GETAID en EC perianal, y los ensayos recientes de colitis aguda grave. Nuevo escenario de remisión y desescalada en CU y EC, embarazo según el consenso global 2025, situación en Chile por enfermedad, pipeline a diciembre y guías PANCCO 2026. Se suman 14 casos clínicos de ejemplo (24 en total) y la edad y el peso se eligen por rangos. Scores: calculadora de ecografía intestinal (Limberg, Milan, BUSS, IBUS-SAS), Mayo modificado y MM-SES-CD, con su estado de validación.</td></tr>
+<tr><td><strong>28 dic 2026</strong></td><td>Clase y consulta rápida · Vigilancia</td><td><strong>Registro de fármacos en Chile al día.</strong> Risankizumab y certolizumab pasan a «con registro» (EC); guselkumab, con CU y EC en su folleto; ozanimod, solo para esclerosis múltiple; golimumab se corrige en la tabla (registro y Ley Ricarte Soto en CU). Total con registro para EII: de 9 a 11.</td></tr>
 <tr><td><strong>22 dic 2026</strong></td><td>Guía (01) · Atlas (03)</td><td><strong>Scores endoscópicos al día.</strong> Se incorpora la guía ECCO-ESGAR-ESP-IBUS 2025 (parte 2), que clasifica el estado de validación índice por índice: UCEIS y PICaSSO validados, Mayo endoscópico parcialmente validado, CDEIS validado, SES-CD parcial y score de Rutgeerts <em>no validado</em>. Se amplía el MM-SES-CD con sus umbrales (&lt;22,5; respuesta ≥20 %) y su reparo metodológico, se agregan los límites del Rutgeerts en anastomosis modernas, se deja constancia de que en colitis aguda grave no hay índice validado y se suma la nueva sección 6.5 «Scores emergentes y en evaluación» con su lámina en el atlas (41 láminas). En treat-to-target se agrega la evidencia que respalda cada meta de STRIDE-III (VERDICT, CALM, CURE-CD, STARDUST).</td></tr>
 <tr><td><strong>25 nov 2026</strong></td><td>Atlas (03)</td><td><strong>Atlas propio.</strong> Las láminas de terceros se retiran y se reemplazan por 40 láminas propias en SVG, en su módulo independiente <code>atlas/</code>, cada una con «Para recordar», disponibilidad en Chile y referencias con DOI.</td></tr>
 <tr><td><strong>25 nov 2026</strong></td><td>Buscador</td><td>Buscador del repositorio como módulo propio (<code>buscar/</code>): indexa la portada en vivo, carga la guía y las láminas del atlas al primer uso.</td></tr>
@@ -492,28 +493,28 @@ figure.lam.sinimg figcaption{border-top:0;border-left:3px solid var(--acento,#b0
     <tbody>
       <tr><td rowspan="5"><strong>Anti-TNF</strong></td><td>Infliximab</td><td>EV · EV-SC</td><td>✓</td><td>✓</td><td>2003</td><td class="si">Sí</td><td class="si">Sí</td></tr>
       <tr><td>Adalimumab</td><td>SC</td><td>✓</td><td>✓</td><td>2007</td><td class="si">Sí</td><td class="si">Sí</td></tr>
-      <tr><td>Certolizumab</td><td>SC</td><td>✓</td><td>—</td><td>2008</td><td class="no">No</td><td class="no">No</td></tr>
-      <tr><td>Golimumab</td><td>SC</td><td>—</td><td>✓</td><td>2013</td><td class="no">No</td><td class="no">No</td></tr>
+      <tr><td>Certolizumab</td><td>SC</td><td>✓</td><td>—</td><td>2008</td><td class="si">Sí (EC)</td><td class="no">No</td></tr>
+      <tr><td>Golimumab</td><td>SC</td><td>—</td><td>✓</td><td>2013</td><td class="si">Sí (CU)</td><td class="si">Sí (CU)</td></tr>
       <tr><td>Biosimilares IFX / ADA</td><td>EV · SC</td><td>✓</td><td>✓</td><td>2013–2018</td><td class="si">Sí</td><td class="si">Sí</td></tr>
       <tr><td><strong>Anti-integrina α4β7</strong></td><td>Vedolizumab</td><td>EV · EV-SC</td><td>✓</td><td>✓</td><td>2014</td><td class="si">Sí</td><td class="no">No</td></tr>
       <tr><td><strong>Anti-IL-12/23</strong></td><td>Ustekinumab</td><td>EV-SC</td><td>✓</td><td>✓</td><td>2016–2019</td><td class="si">Sí</td><td class="no">No</td></tr>
-      <tr><td rowspan="3"><strong>Anti-IL-23p19</strong></td><td>Risankizumab</td><td>EV-SC</td><td>✓</td><td>✓</td><td>2022</td><td class="no">No</td><td class="no">No</td></tr>
-      <tr><td>Mirikizumab</td><td>EV-SC</td><td>—</td><td>✓</td><td>2023</td><td class="no">No</td><td class="no">No</td></tr>
+      <tr><td rowspan="3"><strong>Anti-IL-23p19</strong></td><td>Risankizumab</td><td>EV-SC</td><td>✓</td><td>✓</td><td>2022</td><td class="si">Sí (EC)</td><td class="no">No</td></tr>
+      <tr><td>Mirikizumab</td><td>EV-SC</td><td>✓</td><td>✓</td><td>2023</td><td class="no">No</td><td class="no">No</td></tr>
       <tr><td>Guselkumab</td><td>EV · SC</td><td>✓</td><td>✓</td><td>2023</td><td class="si">Sí</td><td class="no">No</td></tr>
       <tr><td rowspan="3"><strong>Inhibidores JAK</strong></td><td>Tofacitinib</td><td>VO</td><td>—</td><td>✓</td><td>2018</td><td class="si">Sí</td><td class="no">No</td></tr>
       <tr><td>Upadacitinib</td><td>VO</td><td>✓</td><td>✓</td><td>2022–2023</td><td class="si">Sí</td><td class="no">No</td></tr>
       <tr><td>Filgotinib</td><td>VO</td><td>—</td><td>✓</td><td>2022</td><td class="no">No</td><td class="no">No</td></tr>
-      <tr><td rowspan="2"><strong>Moduladores S1P</strong></td><td>Ozanimod</td><td>VO</td><td>—</td><td>✓</td><td>2021</td><td class="no">No</td><td class="no">No</td></tr>
+      <tr><td rowspan="2"><strong>Moduladores S1P</strong></td><td>Ozanimod</td><td>VO</td><td>—</td><td>✓</td><td>2021</td><td class="no">Solo EM</td><td class="no">No</td></tr>
       <tr><td>Etrasimod</td><td>VO</td><td>—</td><td>✓</td><td>2023</td><td class="no">No</td><td class="no">No</td></tr>
     </tbody></table></div>
-  <p class="nota">EC: enfermedad de Crohn; CU: colitis ulcerosa; EV: endovenosa; SC: subcutánea; VO: vía oral. Adaptado de Chang S et al. Am J Gastroenterol 2024 y de datos FONASA / Ley Ricarte Soto, 2026.</p>
-  <p>La última columna concentra el problema: <strong>la LRS financia anti-TNF y sus biosimilares, y nada más.</strong> La columna «Chile» muestra que el problema no siempre es de registro sanitario —vedolizumab, ustekinumab, guselkumab, tofacitinib y upadacitinib sí están registrados—: en esos casos el problema es de financiamiento. La columna «Mundo» muestra lo que falta por completo en Chile: risankizumab, mirikizumab, filgotinib y ambos moduladores S1P.</p>
+  <p class="nota">EC: enfermedad de Crohn; CU: colitis ulcerosa; EV: endovenosa; SC: subcutánea; VO: vía oral; EM: esclerosis múltiple. Adaptado de Chang S et al. Am J Gastroenterol 2024 y de datos FONASA / Ley Ricarte Soto, 2026. Columna «Chile» revisada en registros y folletos ISP en diciembre de 2026; entre paréntesis, la enfermedad incluida en el folleto revisado.</p>
+  <p>La última columna concentra el problema: <strong>la LRS financia anti-TNF y sus biosimilares, y nada más.</strong> La columna «Chile» muestra que el problema no siempre es de registro sanitario —vedolizumab, ustekinumab, guselkumab, risankizumab (en EC), certolizumab (en EC), tofacitinib y upadacitinib sí están registrados—: en esos casos el problema es de financiamiento. La columna «Mundo» muestra lo que falta en Chile para la EII: mirikizumab, filgotinib y ambos moduladores S1P (ozanimod está registrado, pero para esclerosis múltiple).</p>
 
   <div class="tw"><table class="t"><caption>La brecha no es de conocimiento: es de acceso</caption>
     <thead><tr><th>Indicador</th><th>Total</th></tr></thead>
     <tbody>
       <tr><td>Moléculas y biosimilares aprobados en el mundo</td><td><strong>15</strong></td></tr>
-      <tr><td>Disponibles en Chile (con registro sanitario)</td><td><strong>9</strong></td></tr>
+      <tr><td>Con registro sanitario en Chile para EII</td><td><strong>11</strong></td></tr>
       <tr><td>Financiadas por la Ley Ricarte Soto</td><td><strong>5</strong> — anti-TNF y biosimilares</td></tr>
     </tbody></table></div>
 
@@ -660,7 +661,7 @@ figure.lam.sinimg figcaption{border-top:0;border-left:3px solid var(--acento,#b0
       <li>Efecto rápido, particularmente útil en colitis aguda grave y corticodependencia. Exige evaluación cardiovascular y oncológica previa más estricta que los biológicos.</li>
     </ul></div>
     <div class="col ec"><h4>Moduladores del receptor S1P</h4><ul>
-      <li><strong>Ozanimod</strong> y <strong>etrasimod</strong> — ambos aprobados solo en colitis ulcerosa. <span class="pill no-cl">Ninguno disponible en Chile</span></li>
+      <li><strong>Ozanimod</strong> y <strong>etrasimod</strong> — en EII, ambos aprobados solo en colitis ulcerosa. <span class="pill no-cl">Sin indicación en CU en Chile</span> Ozanimod tiene registro ISP (F-26279), pero para esclerosis múltiple; de etrasimod no se encontró registro (dic 2026).</li>
       <li>Mecanismo: retienen linfocitos T en el ganglio linfático, reduciendo su llegada al intestino inflamado.</li>
       <li>Requieren electrocardiograma basal y control oftalmológico antes de iniciar.</li>
       <li>Metaanálisis de 7 ensayos y 2.471 pacientes (Akram A et al., 2024) con beneficio en remisión clínica frente a placebo.</li>
@@ -990,11 +991,12 @@ figure.lam.sinimg figcaption{border-top:0;border-left:3px solid var(--acento,#b0
       <thead><tr><th>Situación del fármaco</th><th>Moléculas</th></tr></thead>
       <tbody>
         <tr><td><strong>Financiado por Ley Ricarte Soto</strong> <span class="pill lrs">LRS</span></td><td>Infliximab · adalimumab · golimumab (solo CU) · biosimilares</td></tr>
-        <tr><td><strong>Registro sanitario en Chile, sin cobertura LRS</strong></td><td>Vedolizumab · ustekinumab · guselkumab · tofacitinib · upadacitinib</td></tr>
-        <tr><td><strong>Sin registro sanitario en Chile</strong> <span class="pill no-cl">No disponible</span></td><td>Certolizumab · risankizumab · mirikizumab · filgotinib · ozanimod · etrasimod (registro por confirmar en ISP)</td></tr>
+        <tr><td><strong>Registro sanitario en Chile, sin cobertura LRS</strong></td><td>Vedolizumab · ustekinumab · guselkumab (CU y EC) · risankizumab (EC; CU por confirmar) · certolizumab (EC) · tofacitinib (CU) · upadacitinib</td></tr>
+        <tr><td><strong>Registro sanitario para otra enfermedad</strong></td><td>Ozanimod (esclerosis múltiple)</td></tr>
+        <tr><td><strong>Sin registro sanitario encontrado en Chile</strong> <span class="pill no-cl">No disponible</span></td><td>Mirikizumab · etrasimod · filgotinib</td></tr>
         <tr><td><strong>Pipeline, no estándar de manejo</strong> <span class="pill f3">Fase 2–3</span></td><td>Tulisokibart y otros anti-TL1A · obefazimod · combinaciones de terapias avanzadas</td></tr>
       </tbody></table></div>
-    <p class="nota">Fuente: datos abiertos FONASA / Ley Ricarte Soto, mayo 2026, y registro ISP. Verificar antes de indicar: las coberturas cambian.</p>
+    <p class="nota">Fuente: datos abiertos FONASA / Ley Ricarte Soto, mayo 2026, y registros y folletos ISP revisados en diciembre de 2026. Registro no equivale a stock. Verificar antes de indicar: las coberturas cambian.</p>
     <div class="box mal"><div class="t">Regla operativa</div>
       <p>Si la conducta indicada no es anti-TNF, la gestión de acceso —previsión complementaria, vía de excepción, COMPIN— empieza el mismo día de la decisión, con la falla documentada por niveles y anticuerpos antifármaco. No después.</p></div>
   </div></details>
