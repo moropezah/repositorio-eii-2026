@@ -340,6 +340,12 @@ details.more>.box{border:0;border-top:1px solid var(--line);border-radius:0}
 .seg.sm input[value="nd"]:checked+label{background:var(--panel-2);border-color:var(--line-2);color:var(--fg-3)}
 @media (max-width:460px){.srow{grid-template-columns:1fr}}
 /* scores */
+.val{display:inline-block;font-size:.68rem;font-weight:700;border-radius:6px;padding:2px 8px;margin:0 0 8px;border:1px solid var(--line-2);color:var(--fg-2);background:var(--panel-2)}
+.val.ok{color:var(--verde);border-color:color-mix(in srgb,var(--verde) 45%,transparent)}
+.val.pa{color:var(--acento);border-color:color-mix(in srgb,var(--acento) 45%,transparent)}
+.val.no{color:var(--rojo);border-color:color-mix(in srgb,var(--rojo) 45%,transparent)}
+.ecr{border-top:1px solid var(--line);padding:10px 0 4px}.ecr:first-of-type{border-top:0}
+.ecr .note{margin:2px 0 0}
 .score b small{font-size:1rem;color:var(--fg-3)}
 .scq{border-top:1px solid var(--line);padding:11px 0 6px}
 .scq:first-child{border-top:0;padding-top:0}
@@ -915,10 +921,12 @@ fieldset.blk{box-shadow:var(--sh)}
 
 <!-- ================= SCORES ================= -->
 <section class="vista" id="v-scores">
-  <p class="eyebrow">Actividad clínica y endoscópica</p>
+  <p class="eyebrow">Actividad clínica, endoscópica y ecográfica</p>
   <h2 class="sec">Scores y clasificaciones</h2>
-  <p class="lead">Calcula la actividad antes de decidir y repite el mismo score en el control para medir la respuesta. El resultado de Mayo, colitis aguda grave, Harvey-Bradshaw, CDAI y PDAI se puede llevar directo a la decisión.</p>
-  <div class="seg" id="stool" style="margin-bottom:14px">
+  <p class="lead">Calcula la actividad antes de decidir y repite el mismo score en el control para medir la respuesta. El resultado de Mayo, colitis aguda grave, Harvey-Bradshaw, CDAI y PDAI se puede llevar directo a la decisión. La ecografía y los scores emergentes son informativos: no cambian la recomendación.</p>
+  <div id="stool" style="margin-bottom:14px">
+  <p class="sub" style="margin-top:0">De uso habitual</p>
+  <div class="seg">
     <input type="radio" name="stool" id="st-mayo" value="mayo" checked><label for="st-mayo">Mayo<small>Colitis ulcerosa</small></label>
     <input type="radio" name="stool" id="st-uceis" value="uceis"><label for="st-uceis">UCEIS<small>CU · endoscópico</small></label>
     <input type="radio" name="stool" id="st-asuc" value="asuc"><label for="st-asuc">Colitis aguda grave<small>Falla corticoide · colectomía</small></label>
@@ -928,6 +936,17 @@ fieldset.blk{box-shadow:var(--sh)}
     <input type="radio" name="stool" id="st-rut" value="rut"><label for="st-rut">Rutgeerts<small>Crohn · posquirúrgico</small></label>
     <input type="radio" name="stool" id="st-top" value="top"><label for="st-top">TOpClass<small>Crohn · perianal</small></label>
     <input type="radio" name="stool" id="st-pdai" value="pdai"><label for="st-pdai">PDAI<small>Reservorio ileal</small></label>
+  </div>
+  <p class="sub">Ecografía intestinal</p>
+  <div class="seg">
+    <input type="radio" name="stool" id="st-eco" value="eco"><label for="st-eco">Calculadora de ecografía<small>Grosor · Limberg · Milan · BUSS · IBUS-SAS</small></label>
+  </div>
+  <p class="sub">Emergentes y de ensayos</p>
+  <div class="seg">
+    <input type="radio" name="stool" id="st-mmayo" value="mmayo"><label for="st-mmayo">Mayo modificado<small>CU · sin valoración global</small></label>
+    <input type="radio" name="stool" id="st-mmses" value="mmses"><label for="st-mmses">MM-SES-CD<small>Crohn · endoscópico ponderado</small></label>
+    <input type="radio" name="stool" id="st-otros" value="otros"><label for="st-otros">Otros en estudio<small>Estado de validación</small></label>
+  </div>
   </div>
   <div class="grid">
     <div class="form" id="sc-form"></div>
@@ -1035,6 +1054,7 @@ fieldset.blk{box-shadow:var(--sh)}
     <li class="n"><b>28 dic 2026.</b> Nuevo escenario de remisión en CU y EC. Situación en Chile por enfermedad. En investigación y guías al día, con PANCCO 2026.</li>
     <li class="n"><b>28 dic 2026.</b> 14 casos clínicos nuevos (24 en total), agrupados por enfermedad y con viñeta. EC con absceso: el corticoide pasa a «Evitar» hasta drenar. TBC latente: aviso en cada fármaco. Edad y peso por rangos, con peso exacto opcional.</li>
     <li class="n"><b>28 dic 2026.</b> Revisión de coherencia: un fármaco ya no aparece en «Evitar» y en otro nivel a la vez, y tiopurina, metotrexato y terapia combinada siguen los mismos criterios en toda la herramienta.</li>
+    <li class="n"><b>28 dic 2026.</b> Scores: calculadora de ecografía intestinal (grosor, Limberg, Milan, BUSS, IBUS-SAS), Mayo modificado, MM-SES-CD y tabla de índices en estudio, cada uno con su estado de validación. No cambian la recomendación. Espondiloartritis axial: vedolizumab, ustekinumab y los anti-IL-23 bajan un nivel si hay un anti-TNF o un inhibidor JAK disponible.</li>
     <li class="n"><b>2 nov 2026.</b> Predictores en colitis aguda grave. <b>21 oct 2026.</b> Metas STRIDE-III.</li>
   </ul></div></details>
   <ol class="refs" id="refs"></ol>

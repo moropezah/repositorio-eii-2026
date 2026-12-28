@@ -42,6 +42,25 @@ const SESV=[
  {k:"a",t:"Superficie afectada",o:["No afectada","&lt;50 %","50–75 %","&gt;75 %"]},
  {k:"n",t:"Estenosis",o:["Ninguna","Única,<br>se pasa","Múltiples,<br>se pasan","No se<br>pasa"]}
 ];
+/* scores emergentes: nombre, uso, clase de estado, estado, detalle */
+const OTROS=[
+ ["PICaSSO","CU · endoscopía con cromoendoscopía virtual","ok","Validado (ECCO 2025)","0–15; remisión ≤3. Exige cromoendoscopía virtual, por lo que no sirve con luz blanca. doi:10.1016/j.gie.2017.03.012"],
+ ["UC-100","CU · endoscopía + histología","no","Emergente","Capacidad de respuesta mediana (0,68; IC 95 % 0,60–0,75) en un solo ensayo fase 2 de mirikizumab. doi:10.1093/crocol/otag031"],
+ ["Atlantic Pouchitis Index","Reservorio · SES-CD + Robarts","pa","Emergente · 0–69","Capacidad de respuesta: AUROC 0,95 en el desarrollo y 0,63 (IC 95 % 0,51–0,73) en la validación externa. Por ahora, usar PDAI o mPDAI. doi:10.1016/j.cgh.2025.06.030"],
+ ["SUS-CD y Simple US Score","Crohn · ecografía","pa","Con validación; sin corte único","Se basan en grosor y Doppler. Posquirúrgico, Simple US Score AUC 0,88 frente a Rutgeerts ≥i2a. doi:10.1093/ecco-jcc/jjaa112 · doi:10.1093/ibd/izag228"],
+ ["UC-IUS","CU · ecografía","no","No validado (ECCO 2025, tabla 6 corregida)","La versión original de la guía lo invertía con el IBUS-SAS; la corrección es de diciembre de 2026. doi:10.1093/ecco-jcc/jjag204"],
+ ["Lectura por inteligencia artificial","CU · QUAD, AI-ESe, ARGES-UC","no","Experimental","Ninguna guía revisada la recomienda para la lectura de rutina."]
+];
+/* pesos del MM-SES-CD (Narula 2022, tabla 1): úlceras, superficie ulcerada, superficie afectada, estenosis; más 4 puntos por segmento con úlceras */
+const MMW={il:[1,3,5,4],cd:[3,2,1,1],ct:[1,1,1,1],ci:[3,2,1,2],re:[3,1,.5,2]};
+const VAL={
+ mayo:["pa","Subpuntaje endoscópico: validación parcial (ECCO 2025)"],uceis:["ok","Validado (ECCO 2025)"],ses:["pa","Validación parcial (ECCO 2025)"],rut:["no","No validado formalmente (ECCO 2025); sigue siendo el estándar de uso"],
+ eco:["pa","Milan y BUSS: respaldados por consenso para ensayos · IBUS-SAS: validado en CU (ECCO), sin corte único"],
+ mmayo:["no","No validado (ECCO 2025); desenlace habitual de los ensayos actuales"],
+ mmses:["no","En validación: solo análisis post hoc, casi todos del mismo grupo"],
+ otros:["","Informativo"]};
+const fmt2=x=>String(x).replace(".",",");
+const fmt=x=>String(Math.round(x*10)/10).replace(".",",");
 const opts=(name,o)=>`<div class="opts">${o.map((t,i)=>`<input type="radio" name="${name}" id="${name}-${i}" value="${i}"><label for="${name}-${i}"><i>${i}</i><span>${t}</span></label>`).join("")}</div>`;
 $("#sc-form").innerHTML=`
 <div id="f-mayo"><fieldset class="blk"><legend>Mayo · colitis ulcerosa</legend>${MAYO.map(q=>`<div class="scq"><div class="ql">${q.t}<span id="mv-${q.k}"></span></div>${opts("my_"+q.k,q.o)}</div>`).join("")}</fieldset></div>
@@ -98,7 +117,26 @@ $("#sc-form").innerHTML=`
  <div class="scq"><div class="ql">Hallazgos endoscópicos<span>1 punto c/u</span></div><div class="chk">${PDE.map((t,i)=>`<input type="checkbox" name="pd_e" id="pde-${i}" value="${i}"><label for="pde-${i}">${t}</label>`).join("")}</div></div>
  <details class="segm"><summary>Histología (opcional)<span class="pt" id="pd-hpt">—</span></summary><div class="gin">${PDH.map(q=>`<div class="scq"><div class="ql">${q.t}</div>${opts("pd_"+q.k,q.o)}</div>`).join("")}</div></details>
 </fieldset></div>
-<div id="f-ses" hidden><fieldset class="blk"><legend>SES-CD · 5 segmentos × 4 variables</legend>
+<div id="f-eco" hidden><fieldset class="blk"><legend>Ecografía intestinal · segmento más afectado</legend>
+ <p class="hint" style="margin:0 0 4px">Con el grosor y el Doppler se obtienen Limberg, Milan (CU) y BUSS (Crohn). El IBUS-SAS pide además estratificación y grasa.</p>
+ <div class="scq"><div class="ql">Enfermedad</div><div class="opts"><input type="radio" name="ec_dz" id="ec_dz-0" value="0"><label for="ec_dz-0"><i>CU</i><span>Colitis ulcerosa</span></label><input type="radio" name="ec_dz" id="ec_dz-1" value="1"><label for="ec_dz-1"><i>EC</i><span>Enfermedad de Crohn</span></label></div></div>
+ <div class="scq"><label class="ql" for="ec-bwt">Grosor de pared (BWT)<span>promedio, en mm</span></label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="inp" style="max-width:170px"><input id="ec-bwt" type="number" min="0.5" max="25" step="0.1" inputmode="decimal" placeholder="actual"><span>mm</span></div><div class="inp" style="max-width:200px"><input id="ec-bas" type="number" min="0.5" max="25" step="0.1" inputmode="decimal" placeholder="basal (opcional)" aria-label="Grosor basal en mm"><span>mm</span></div></div>
+  <p class="hint" style="margin:4px 0 0">El basal permite medir la respuesta al tratamiento en el mismo segmento.</p></div>
+ <div class="scq"><div class="ql">Señal Doppler color (CDS)</div>${opts("ec_cds",["Ausente","Señales cortas (puntos)","Señales largas dentro de la pared","Señales largas dentro y fuera de la pared (hacia el mesenterio)"])}</div>
+ <div class="scq"><div class="ql">Estratificación de la pared (BWS)<span>IBUS-SAS</span></div>${opts("ec_bws",["Conservada","Dudosa","Pérdida focal (≤3 cm)","Pérdida extensa (&gt;3 cm)"])}</div>
+ <div class="scq"><div class="ql">Grasa mesentérica inflamatoria (i-fat)<span>IBUS-SAS</span></div>${opts("ec_fat",["Ausente","Dudosa","Presente"])}</div>
+</fieldset></div>
+<div id="f-mmayo" hidden><fieldset class="blk"><legend>Mayo modificado · colitis ulcerosa</legend>
+ <p class="hint" style="margin:0 0 4px">Frecuencia, sangrado y endoscopía, sin la valoración global del médico. Total 0–9.</p>
+ ${MAYO.filter(q=>q.k!=="pga").map(q=>`<div class="scq"><div class="ql">${q.t}</div>${opts("mm_"+q.k,q.k==="es"?[q.o[0],"Leve: eritema, disminución del patrón vascular, sin friabilidad","Moderada: eritema marcado, ausencia de patrón vascular, friabilidad (cualquier grado), erosiones",q.o[3]]:q.o)}</div>`).join("")}
+</fieldset></div>
+<div id="f-otros" hidden><fieldset class="blk"><legend>Otros índices en estudio</legend>
+ ${OTROS.map(([n,d,c,t,x])=>`<div class="ecr"><b>${n}</b> <small>${d}</small><br><span class="val ${c}" style="margin:4px 0">${t}</span><p class="note">${x}</p></div>`).join("")}
+</fieldset></div>
+<div id="f-ses" hidden><fieldset class="blk"><legend id="ses-leg">SES-CD · 5 segmentos × 4 variables</legend>
+ <div id="mm-ex" hidden><p class="hint" style="margin:0 0 6px">Usa las mismas respuestas del SES-CD y las pondera por segmento y variable.</p>
+ <div class="scq" style="border:0;padding-top:0"><label class="ql" for="mm-bas">MM-SES-CD basal (opcional)<span>para medir respuesta</span></label><div class="inp" style="max-width:180px"><input id="mm-bas" type="number" min="0" max="136" step="0.5" inputmode="decimal"><span>pts</span></div></div></div>
  <p class="hint" style="margin:0 0 4px">Puntúa cada segmento de 0 a 3 en cada variable. Marca «No explorado» si no se alcanzó.</p>
  ${SEGS.map(([k,n],si)=>`<details class="segm" id="sg-${k}"${si===0?" open":""}><summary>${n}<span class="pt" id="sp-${k}">—</span></summary><div class="gin">
   <label class="noexp"><input type="checkbox" id="nx-${k}"> No explorado</label>
@@ -156,6 +194,33 @@ const INFO={
   <li class="n">Los síntomas solos no bastan: el reservorio irritable, la cuffitis y las estenosis dan clínica similar con endoscopía normal o distinta.</li>
   <li class="n">Describir por separado asa aferente, cuerpo del reservorio y cuff (ileítis prereservorio o cuffitis cambian la categoría).</li></ul>
   <p class="note" style="margin-top:8px">Sandborn WJ, Tremaine WJ, Batts KP, et al. Mayo Clin Proc. 1994;69(5):409-15. doi:10.1016/s0025-6196(12)61634-6 · Travis S et al. N Engl J Med. 2023;388:1191-200. doi:10.1056/NEJMoa2208450</p>`,
+ eco:`<h4>Cómo se lee</h4><ul class="why">
+  <li class="n"><b>Grosor (BWT)</b>: normal ≤3 mm. En el sigma en CU el límite es incierto (3–4 mm). <b>Respuesta</b>: baja ≥25 % (colon desde la semana 4–8, íleon terminal a la 12). <b>Remisión ecográfica</b>: ≤3 mm, con o sin Doppler normal según la definición.</li>
+  <li class="n"><b>Limberg</b> (0–4): combina engrosamiento y Doppler. Hay versiones 0–3 y 0–4; indicar cuál se usó.</li>
+  <li class="n"><b>Milan (MUC, CU)</b> = 1,4 × grosor + 2 si hay Doppler. &gt;6,2 detecta Mayo endoscópico ≥2 (S 85 %, E 94 %; n = 43). A la semana 12, ≤6,2 predice mejoría endoscópica y ≤4,3 es el mejor corte para Mayo 0. Respuesta: baja ≥2.</li>
+  <li class="n"><b>BUSS (Crohn)</b> = 0,75 × grosor + 1,65 si hay Doppler. Remisión ≤3,52; respuesta: baja ≥1,2.</li>
+  <li class="n"><b>IBUS-SAS</b> (0–100) = 4 × grosor + 15 × grasa + 7 × Doppler + 4 × estratificación. No tiene corte único. Crohn: 22,8 para remisión endoscópica y 46,7–48,7 para actividad en otras cohortes. CU: &gt;19 para Mayo endoscópico ≥2; 15,9 en otra serie (n = 58).</li>
+  <li class="n"><b>Posquirúrgico</b> (Rutgeerts ≥i2a, n = 143): BUSS ≥3,1 e IBUS-SAS ≥18.</li>
+  <li class="w">Apoya entre colonoscopías; en CU no reemplaza la meta endoscópica (STRIDE-III).</li></ul>
+  <p class="note" style="margin-top:8px">Novak KL, et al. 2021. doi:10.1093/ecco-jcc/jjaa216 · Allocca M, et al. 2021. doi:10.1177/2050640620980203 · Allocca M, et al. 2023. doi:10.1093/ecco-jcc/jjad071 · Allocca M, et al. 2022. doi:10.1111/apt.16700 · Allocca M, et al. 2024. doi:10.1016/j.eclinm.2024.102559 · Wang L, et al. 2023. doi:10.1080/00365521.2023.2181038 · Xu C, et al. 2023. doi:10.1007/s00261-022-03751-7 · Innocenti T, et al. 2025. doi:10.1093/ecco-jcc/jjaf050 · Fischer S, et al. 2025. doi:10.1002/ueg2.70053 · Amor Costa C, et al. 2026. doi:10.1093/ibd/izag228 · Consenso: Allocca M, et al. 2025. doi:10.1093/ecco-jcc/jjaf170 · Limberg según Sasaki T, et al. 2014. doi:10.1186/1756-0500-7-363</p>`,
+ mmayo:`<h4>Cómo se usa</h4><ul class="why">
+  <li class="n">Es el Mayo sin la valoración global del médico, que la FDA pidió retirar en 2016 por subjetiva. Total 0–9.</li>
+  <li class="n"><b>Remisión</b>: frecuencia ≤1, sangrado 0 y endoscópico ≤1 (sin friabilidad). Algunos ensayos exigen además que la frecuencia no supere la basal.</li>
+  <li class="n">Sirve para leer los ensayos actuales y comparar al paciente con su población. En la consulta, el Mayo parcial y el endoscópico por separado bastan.</li>
+  <li class="n">En OCTAVE dio tamaños de efecto similares a los del Mayo total.</li></ul>
+  <p class="note" style="margin-top:8px">Sandborn WJ, et al. 2022. doi:10.1177/17562848221136331 · Sandborn WJ, et al. Crohns Colitis 360. 2024;6(1):otad076. doi:10.1093/crocol/otad076</p>`,
+ mmses:`<h4>Cómo se usa</h4><ul class="why">
+  <li class="n">Pondera el SES-CD según cuánto predice cada variable la remisión endoscópica a 1 año. Suma 4 puntos por cada segmento con úlceras.</li>
+  <li class="n"><b>&lt;22,5</b>: bajo riesgo de progresión en enfermedad ileocolónica o colónica. <b>Respuesta</b>: baja ≥20 %.</li>
+  <li class="n">Gravedad (2022): &lt;14 muy leve, 14 a &lt;31 leve, 31 a &lt;45 moderada, ≥45 grave. Remisión endoscópica a 1 año: 50, 30, 22 y 9 %. En <b>ileal aislada</b>: &lt;14, 14 a &lt;33 y ≥33.</li>
+  <li class="n">A 52 semanas predice mejor que el SES-CD: íleon AUC 0,75 vs 0,64; colon 0,78 vs 0,62.</li>
+  <li class="w">Todo es análisis post hoc de ensayos, casi siempre del mismo grupo, y tiene un editorial crítico. ECCO 2025 no lo incluye. La meta sigue siendo SES-CD ≤2 (STRIDE-III).</li></ul>
+  <p class="note" style="margin-top:8px">Narula N, et al. 2022. doi:10.1136/gutjnl-2020-323799 · Narula N, et al. 2022. doi:10.1093/ecco-jcc/jjac018 · Narula N, et al. 2024. doi:10.1016/j.cgh.2024.02.009 · Wong ECL, et al. 2025. doi:10.1093/ibd/izaf124 · Wong ECL, et al. 2026. doi:10.1016/j.cgh.2025.12.020 · Jena A, Sharma V. 2025. doi:10.1093/ibd/izaf156</p>`,
+ otros:`<h4>Cómo leer el estado</h4><ul class="why">
+  <li class="n"><b>Validado o parcial</b>: según la guía ECCO-ESGAR-ESP-IBUS 2025, que revisa índice por índice.</li>
+  <li class="n"><b>Emergente</b>: desarrollo publicado, con validación externa limitada o de resultado modesto.</li>
+  <li class="n"><b>Experimental</b>: fuera de investigación, no usar para decidir.</li></ul>
+  <p class="note" style="margin-top:8px">Yanai H, et al. J Crohns Colitis. 2025;19(7):jjaf107. doi:10.1093/ecco-jcc/jjaf107 · Corrección: doi:10.1093/ecco-jcc/jjag204</p>`,
  ses:`<h4>Cómo se usa</h4><ul class="why">
   <li class="n">Puntaje endoscópico: 4 variables (0–3) en 5 segmentos; total 0–56. La estenosis no se mueve con el tratamiento médico.</li>
   <li class="n"><b>Meta STRIDE-III</b> (accionable, 7–12 meses): SES-CD ≤2; remisión completa ≤1. Por cápsula, Lewis &lt;135. STRIDE-II pedía SES-CD &lt;3 o ausencia de úlceras.</li>
@@ -165,8 +230,9 @@ const INFO={
 };
 function scRender(){
   const tool=(document.querySelector('input[name="stool"]:checked')||{}).value||"mayo";
-  ["mayo","uceis","asuc","hbi","cdai","ses","rut","top","pdai"].forEach(t=>$("#f-"+t).hidden=t!==tool);
-  $("#sc-info").innerHTML=INFO[tool];
+  ["mayo","uceis","asuc","hbi","cdai","ses","rut","top","pdai","eco","mmayo","otros"].forEach(t=>$("#f-"+t).hidden=t!==(tool==="mmses"?"ses":tool));
+  $("#mm-ex").hidden=tool!=="mmses";$("#ses-leg").textContent=(tool==="mmses"?"MM-SES-CD":"SES-CD")+" · 5 segmentos × 4 variables";
+  $("#sc-info").innerHTML=(VAL[tool]?`<span class="val ${VAL[tool][0]}">${VAL[tool][1]}</span>`:"")+INFO[tool];
   const btn=$("#sc-apply");btn.hidden=true;scApply=null;let h="";
   if(tool==="mayo"){
     const v={};MAYO.forEach(q=>{v[q.k]=val("my_"+q.k);$("#mv-"+q.k).textContent=v[q.k]===null?"":v[q.k]});
@@ -271,6 +337,43 @@ function scRender(){
       if(d3pos){scApply="d3noresp";btn.hidden=false;btn.textContent="Usar en la decisión: colitis aguda grave · día 3 no responde"}
       else if(d1hi){scApply="ingreso";btn.hidden=false;btn.textContent="Usar en la decisión: colitis aguda grave · ingreso de alto riesgo";h+=`<ul class="why"><li class="w">Alto riesgo al ingreso: iniciar corticoide EV y preparar el rescate (tamizaje de TBC y VHB, coloproctología); reevaluar con Oxford al día 3.</li></ul>`}
     }
+  }else if(tool==="otros"){
+    const f=(t,c)=>`<div class="ecr"><b>${t}</b><p class="note">${c}</p></div>`;
+    h=`<div class="k">Estado de validación</div><h3>Según la guía ECCO 2025</h3>${f("Colitis ulcerosa · endoscopía","Validados: UCEIS y PICaSSO. Parcial: Mayo endoscópico. No validado: Mayo modificado.")}${f("Crohn · endoscopía","Validado: CDEIS. Parcial: SES-CD. No validado: Rutgeerts. No lo incluye la guía: MM-SES-CD.")}${f("Ecografía en CU","IBUS-SAS: validado frente a endoscopía (tabla corregida en diciembre de 2026). UC-IUS: no validado. Milan: con validación externa.")}<p class="note" style="margin-top:8px">Un índice «no validado» puede seguir siendo útil (Rutgeerts es el ejemplo); obliga a interpretar el número con más cautela.</p>`;
+  }else if(tool==="mmayo"){
+    const f=val("mm_sf"),r=val("mm_rb"),e=val("mm_es");
+    if(f===null||r===null||e===null)h=`<div class="k">Mayo modificado</div><h3>Completa los 3 ítems</h3><p class="note">Frecuencia, sangrado y endoscopía.</p>`;
+    else{const t=f+r+e,rem=f<=1&&r===0&&e<=1,ens=t>=5&&e>=2;
+      h=`<div class="k">Mayo modificado</div><div class="score"><b class="st-${rem?"r":ens?"f":"p"}">${t}<small>/9</small></b><span class="st-${rem?"r":ens?"f":"p"}">${rem?"Remisión":ens?"Rango moderado a grave de los ensayos":"Con actividad"}</span></div>
+      <ul class="why" style="margin-top:8px"><li class="n">Frecuencia ${f} · sangrado ${r} · endoscópico ${e}</li>
+      ${rem&&e===1?`<li class="w">Cumple remisión de ensayo, pero Mayo endoscópico 1 es solo meta transitoria en STRIDE-III.</li>`:""}
+      ${rem?"":ens?`<li class="n">Los ensayos recientes incluyen puntajes de 5 a 9 con endoscópico ≥2.</li>`:`<li class="n">Bajo el rango habitual de inclusión de los ensayos (5 a 9 con endoscópico ≥2): sus resultados se aplican con más cautela.</li>`}
+      <li class="n">Informativo: para llevar la gravedad a la decisión usa el Mayo parcial o total.</li></ul>`;}
+  }else if(tool==="eco"){
+    const n=id=>{const x=parseFloat(($("#"+id).value||"").replace(",","."));return isNaN(x)||x<=0?null:x},r2=x=>Math.round(x*100)/100;
+    const dz=val("ec_dz"),bw=n("ec-bwt"),ba=n("ec-bas"),cd=val("ec_cds"),bs=val("ec_bws"),fa=val("ec_fat"),out=[];
+    const row=(name,score,lab,st,det)=>out.push(`<div class="ecr"><div><b>${name}</b></div><div class="score sm"><b class="st-${st}">${score}</b><span class="st-${st}">${lab}</span></div><p class="note">${det}</p></div>`);
+    if(bw!==null){
+      const gris=dz===0&&bw>3&&bw<=4;
+      row("Grosor de pared",fmt(bw)+"<small> mm</small>",bw<=3?"Normal (≤3 mm)":gris?"Zona incierta en CU":"Engrosada",bw<=3?"r":gris?"p":"f",gris?"En el sigma el límite normal en CU está entre 3 y 4 mm.":bw<=3?"Cumple el criterio de grosor para remisión ecográfica.":"Sobre 3 mm.");
+      if(ba!==null){const p=r2((ba-bw)/ba*100);row("Cambio desde el basal",(p>0?"−":p<0?"+":"")+fmt(Math.abs(p))+"<small> %</small>",p>=25?"Respuesta ecográfica (baja ≥25 %)":p>0?"Baja menor de 25 %: sin respuesta":"Sin mejoría",p>=25?"r":p>0?"p":"f",`De ${fmt(ba)} a ${fmt(bw)} mm. Evaluar desde la semana 4–8 en colon y a la 12 en íleon terminal.`)}
+      if(cd!==null){
+        const grueso=bw>3,L=grueso?cd+1:cd===0?0:null;
+        if(L===null)row("Limberg","—","No clasificable","p","Hay señal Doppler con pared ≤3 mm: la escala parte de una pared engrosada. Repetir la medición.");
+        else row("Limberg",L+"<small>/4</small>",["Normal","Engrosada, sin señal","Señales cortas","Señales largas en la pared","Señales largas hasta el mesenterio"][L],L===0?"r":L<=2?"p":"f","Grado ≥2: hipervascularización.");
+        const d=cd>0?1:0;
+        if(dz===0){const m=r2(1.4*bw+2*d);row("Milan (MUC)",fmt(m),m>6.2?"Actividad (>6,2)":m<=4.3?"Remisión (≤4,3, mejor corte para Mayo 0)":"Sin actividad significativa (≤6,2)",m>6.2?"f":"r",`1,4 × ${fmt(bw)} + 2 × ${d}. Sobre 6,2 corresponde a Mayo endoscópico ≥2. Respuesta: baja ≥2 puntos.`)}
+        if(dz===1){const b=r2(.75*bw+1.65*d);row("BUSS",fmt2(b),b>3.52?"Actividad (>3,52)":"Remisión ecográfica (≤3,52)",b>3.52?"f":"r",`0,75 × ${fmt(bw)} + 1,65 × ${d}. Respuesta: baja ≥1,2 puntos.`)}
+        if(bs!==null&&fa!==null){
+          const s=Math.min(100,r2(4*bw+15*fa+7*cd+4*bs));let lab="Sin corte único: elige la enfermedad",st="p";
+          if(dz===1){lab=s<=22.8?"Bajo el corte de remisión endoscópica (22,8)":s<46.7?"Zona intermedia: los cortes publicados no coinciden":"Sobre los cortes de actividad publicados (46,7–48,7)";st=s<=22.8?"r":s<46.7?"p":"f"}
+          if(dz===0){lab=s>19?"Sobre el corte de Mayo endoscópico ≥2 (>19)":"Bajo el corte de Mayo endoscópico ≥2 (>19)";st=s>19?"f":"r"}
+          row("IBUS-SAS",fmt(s)+"<small>/100</small>",lab,st,`4 × ${fmt(bw)} + 15 × ${fa} + 7 × ${cd} + 4 × ${bs}${4*bw+15*fa+7*cd+4*bs>100?" (tope 100)":""}. Más útil como tendencia en el mismo segmento.`);
+        }
+      }
+    }
+    const falta=[];if(dz===null)falta.push("enfermedad");if(bw===null)falta.push("grosor");if(cd===null)falta.push("Doppler");if(bw!==null&&cd!==null&&(bs===null||fa===null))falta.push("estratificación y grasa (IBUS-SAS)");
+    h=`<div class="k">Ecografía intestinal</div>${out.length?out.join(""):"<h3>Ingresa el grosor de pared y el Doppler</h3>"}${falta.length?`<p class="note" style="margin-top:6px">Falta: ${falta.join(", ")}.</p>`:""}`;
   }else if(tool==="cdai"){
     const num=id=>{const x=parseFloat(($("#"+id).value||"").replace(",","."));return isNaN(x)?null:x};
     const st=num("cd-st"),pa=val("cd_pa"),wb=val("cd_wb"),ad=val("cd_ad"),ms=val("cd_ms"),sx=val("cd_sx"),hct=num("cd-hct"),wt=num("cd-wt");
@@ -295,7 +398,23 @@ function scRender(){
       SESV.forEach(v=>{const x=val(`ses_${k}_${v.k}`);document.querySelectorAll(`input[name="ses_${k}_${v.k}"]`).forEach(e=>e.disabled=nx);if(!nx&&x!==null){p+=x;any=true;if(v.k==="u"&&x>0)ulc=true;if(v.k==="n"&&x>0)stn=true}});
       $("#sp-"+k).textContent=nx?"no explorado":any?p+" pts":"—";if(!nx&&any){tot+=p;seen++}
     });
-    if(!seen)h=`<div class="k">SES-CD</div><h3>Puntúa al menos un segmento</h3><p class="note">Abre cada segmento y marca sus 4 variables.</p>`;
+    if(tool==="mmses"){
+      let mm=0,nu=0,il=false,otro=false,noexp=0;
+      SEGS.forEach(([k])=>{if($("#nx-"+k).checked){noexp++;return}
+        const v=["u","s","a","n"].map(x=>val(`ses_${k}_${x}`)||0),p=v.reduce((a,x,i)=>a+x*MMW[k][i],0);mm+=p;if(v[0]>0){mm+=4;nu++}if(p>0){if(k==="il")il=true;else otro=true}});
+      const sinDato=SEGS.filter(([k])=>!$("#nx-"+k).checked&&["u","s","a","n"].some(x=>val(`ses_${k}_${x}`)===null)).length;
+      if(!seen)h=`<div class="k">MM-SES-CD</div><h3>Puntúa al menos un segmento</h3><p class="note">Abre cada segmento y marca sus 4 variables.</p>`;
+      else{
+        const ais=il&&!otro&&!noexp&&!sinDato,b=parseFloat(($("#mm-bas").value||"").replace(",","."));
+        const lab=ais?(mm<14?"Leve (ileal aislada)":mm<33?"Moderada (ileal aislada)":"Grave (ileal aislada)"):mm<14?"Muy leve o remisión":mm<22.5?"Leve, bajo la meta propuesta (<22,5)":mm<31?"Leve":mm<45?"Moderada":"Grave";
+        const st=mm<14||(!ais&&mm<22.5)?"r":(ais?mm<33:mm<45)?"p":"f";
+        h=`<div class="k">MM-SES-CD · ${seen} segmento(s) puntuado(s)</div><div class="score"><b class="st-${st}">${fmt(mm)}</b><span class="st-${st}">${lab}</span></div>${ais?band([[0,13.9,"Leve","<14"],[14,32.9,"Moderada","14–<33"],[33,999,"Grave","≥33"]],mm):band([[0,13.9,"Muy leve o remisión","<14"],[14,22.4,"Leve · bajo riesgo de progresión","14–<22,5"],[22.5,30.9,"Leve","22,5–<31"],[31,44.9,"Moderada","31–<45"],[45,999,"Grave","≥45"]],mm)}
+        <ul class="why" style="margin-top:8px"><li class="n">SES-CD con los mismos datos: <b>${tot}/56</b> · segmentos con úlceras: ${nu} (+${nu*4})</li>
+        ${b>0?`<li class="${(b-mm)/b>=.2?"p":"w"}">${mm<=b?`Baja ${fmt((b-mm)/b*100)} % desde ${fmt(b)}`:`Sube ${fmt((mm-b)/b*100)} % desde ${fmt(b)}`}: ${(b-mm)/b>=.2?"cumple respuesta (≥20 %)":"no cumple respuesta (≥20 %)"}</li>`:""}
+        ${sinDato||noexp?`<li class="w">${sinDato+noexp} segmento(s) sin puntuar completo o no explorado(s): el total queda subestimado y no es comparable.</li>`:""}
+        <li class="n">Informativo: la meta de tratamiento sigue siendo SES-CD ≤2 (STRIDE-III).</li></ul>`;
+      }
+    }else if(!seen)h=`<div class="k">SES-CD</div><h3>Puntúa al menos un segmento</h3><p class="note">Abre cada segmento y marca sus 4 variables.</p>`;
     else{const lab=tot<=2?"Remisión endoscópica":tot<=6?"Leve":tot<=15?"Moderada":"Grave",st=tot<=2?"r":tot<=6?"p":"f";
       h=`<div class="k">SES-CD · ${seen} segmento(s) puntuado(s)</div><div class="score"><b class="st-${st}">${tot}<small>/56</small></b><span class="st-${st}">${lab}</span></div>${band([[0,2,"Remisión endoscópica","0–2"],[3,6,"Leve","3–6"],[7,15,"Moderada","7–15"],[16,56,"Grave","≥16"]],tot)}
       <ul class="why" style="margin-top:8px"><li class="${tot<=2?"p":"w"}">${tot<=1?"SES-CD ≤1: remisión endoscópica completa (meta STRIDE-III)":tot<=2?"SES-CD ≤2: meta endoscópica STRIDE-III cumplida":"SES-CD >2: no cumple la meta STRIDE-III (≤2)"}${tot<=2&&ulc?". Hay úlcera puntuada: revisar el segmento":""}</li>${stn?`<li class="w">Estenosis presente: caracterizar con imagen (componente inflamatorio vs fibrótico)</li>`:""}</ul>`;
@@ -304,7 +423,7 @@ function scRender(){
   $("#sc-resb").innerHTML=h;
 }
 $("#v-scores").addEventListener("change",scRender);
-$("#v-scores").addEventListener("input",e=>{if(e.target.id==="hb-st"||e.target.id.startsWith("cd-")||e.target.id.startsWith("as-"))scRender()});
+$("#v-scores").addEventListener("input",e=>{if(e.target.id==="hb-st"||/^(cd|as|ec|mm)-/.test(e.target.id))scRender()});
 document.querySelectorAll('a[href="#scores"]').forEach(a=>a.addEventListener("click",()=>{try{const c=readForm();if(c.wt&&!$("#cd-wt").value)$("#cd-wt").value=c.wt;const sx=(document.querySelector('input[name="sex"]:checked')||{}).value;if(sx&&val("cd_sx")===null)$("#cd_sx-"+(sx==="M"?1:0)).checked=true}catch(e){}}));
 $("#sc-apply").addEventListener("click",()=>{
   const tool=(document.querySelector('input[name="stool"]:checked')||{}).value;if(!scApply)return;

@@ -403,7 +403,8 @@ function evaluate(c){
     if(!pouch&&sysE.length&&!hasAdv){
       const tx=sysE.map(k=>MEIN[k]).join(", ");
       step(`<b>Manifestación extraintestinal con curso propio</b> (${tx}): justifica terapia avanzada aunque el intestino esté con poca actividad o en remisión; elegir un fármaco que trate la EII y la MEI, con reumatología, oftalmología o dermatología (ECCO MEI 2024).`);
-      const cand=c.dz==="cu"?["ifx","ada","gol","ust","rzb","gus","upa","tofa"]:["ifx","ada","ust","rzb","gus","upa"];
+      const soloAx=eim("axial")&&!["psoriasis","aps","pg","artper"].some(eim);
+      const cand=(c.dz==="cu"?["ifx","ada","gol","ust","rzb","gus","upa","tofa"]:["ifx","ada","ust","rzb","gus","upa"]).filter(id=>!(soloAx&&["p40","p19"].includes(D[id].cl)));
       cand.forEach(id=>add(id,"alt","Inducción y mantención",`Por MEI (${tx})`));
       R.fail.push("La MEI sigue activa con la EII en remisión → cambiar a un mecanismo con eficacia demostrada en esa MEI (ver motivos en cada fármaco).");
     }
@@ -545,7 +546,7 @@ function evaluate(c){
       if(id==="cipro"&&p==="lactancia")down(it,"prec","Lactancia: evitar si hay alternativa");
     }
     // MEI
-    if(eim("axial")){if(isT||isJ)up(it,"Cubre espondiloartritis axial");if(safe)warn(it,"Sin eficacia en espondiloartritis axial");if(isS)warn(it,"No trata MEI articulares")}
+    if(eim("axial")){if(isT||isJ)up(it,"Cubre espondiloartritis axial");if(isS)warn(it,"No trata MEI articulares")}
     if(eim("artper")){if(isT||isJ)up(it,"Controla artritis periférica independiente de la actividad");if(k==="int")warn(it,"Vedolizumab no controla artritis independiente; puede emerger")}
     if(eim("uveitis")){if(id==="ada"||id==="ifx")up(it,"Uveítis: adalimumab aprobado (VISUAL); infliximab eficaz");if(k==="int")warn(it,"No trata uveítis");if(isS)down(it,"prec","Uveítis: riesgo de edema macular con S1P")}
     if(eim("pg")){if(id==="ifx")up(it,"Pioderma gangrenoso: único ECA (infliximab)");if(id==="ada")up(it,"Pioderma: alternativa a infliximab");if(k==="p40"||k==="p19")pos(it,"Pioderma: series de casos favorables");if(k==="int")warn(it,"No trata pioderma gangrenoso")}
@@ -554,6 +555,15 @@ function evaluate(c){
     if(eim("hs")){if(id==="ada"||id==="ifx")up(it,"Hidradenitis: adalimumab aprobado; infliximab eficaz");if(id==="rzb"||id==="gus")warn(it,"Sin eficacia demostrada en hidradenitis")}
   });
 
+  /* espondiloartritis axial: anti-integrina, anti-IL-12/23 y anti-IL-23 bajan un nivel si queda disponible un anti-TNF o un JAK */
+  if(eim("axial")){
+    const cubre=R.items.some(i=>["tnf","jak"].includes(D[i.id].cl)&&ti(i.tier)<=1);
+    R.items.forEach(it=>{
+      if(!["int","p40","p19"].includes(D[it.id].cl)||it.tier==="evit")return;
+      if(cubre&&(it.tier==="pref"||it.tier==="alt")){it.tier=it.tier==="pref"?"alt":"baja";it.why.push({c:"w",t:"Baja un nivel: no trata la espondiloartritis axial. Si se elige por el intestino, la axial necesita su propio tratamiento con reumatología"})}
+      else it.why.push({c:"w",t:"No trata la espondiloartritis axial: necesita su propio tratamiento con reumatología"});
+    });
+  }
   /* falla previa a inmunomodulador: no repetir la monoterapia */
   if(c.hist==="fallaImm")R.items.forEach(it=>{if((it.id==="aza"||it.id==="mp"||it.id==="mtx")&&it.tier!=="evit"){it.tier="evit";it.why=[{c:"n",t:"Ya falló tiopurina o metotrexato: no repetir inmunomodulador solo"}]}});
   /* un fármaco, un mensaje: no puede estar en «Evitar» y en otro nivel a la vez */
