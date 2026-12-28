@@ -4,8 +4,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const F=$("#f");
 let onlyChile=false, lastR=null, lastC=null;
 
-const OPT=["b2","b2l","b3","preg","tpmt","asuc","ipaa"];
-const DEF={ipaa:"no",dz:"ec",ext:"E3",sev:"moderada",asuc:"ingreso",loc:"L1",beh:"B1",b2:"inflamatoria",b2l:"corta",b3:"fistula",pa:"no",act:"moderada",hist:"naive",tnff:"primaria",sex:"M",preg:"no",tpmt:"nd"};
+const OPT=["b2","b2l","b3","preg","tpmt","asuc","ipaa","tnfw"];
+const DEF={ipaa:"no",dz:"ec",ext:"E3",sev:"moderada",asuc:"ingreso",loc:"L1",beh:"B1",b2:"inflamatoria",b2l:"corta",b3:"fistula",pa:"no",act:"moderada",hist:"naive",tnff:"primaria",tnfw:"nd",sex:"M",preg:"no",tpmt:"nd"};
 const PRESETS=[
  {k:"ec70",l:"EC ileal leve · 70 años",v:{dz:"ec",loc:"L1",beh:"B1",pa:"no",act:"leve",hist:"naive",age:70,wt:72,sex:"M",preg:"no",co:["hta"],eim:[],ecr:[],tpmt:"nd"}},
  {k:"cu32",l:"CU E3 corticodependiente · 32 años",v:{dz:"cu",ext:"E3",sev:"moderada",hist:"corticodep",age:32,wt:61,sex:"F",preg:"deseo",cur:["joven"],co:[],eim:["art1"],tpmt:"normal"}},
@@ -14,24 +14,27 @@ const PRESETS=[
  {k:"cu68",l:"CU post anti-TNF · 68 años, riesgo CV",v:{dz:"cu",ext:"E2",sev:"grave",hist:"tnf",tnff:"primaria",age:68,wt:80,sex:"M",preg:"no",cur:[],co:["tabaco","hta","dlp"],eim:[],tpmt:"nd"}},
  {k:"b2",l:"EC estenosante mixta",v:{dz:"ec",loc:"L1",beh:"B2",b2:"mixta",b2l:"corta",pa:"no",act:"moderada",hist:"naive",age:38,wt:66,sex:"F",preg:"no",ecr:["ulceras"],co:[],eim:["axial"],tpmt:"nd"}},
  {k:"pouch",l:"Reservorio · pouchitis refractaria",v:{dz:"cu",ipaa:"si",pch:"carp",age:41,wt:68,sex:"M",preg:"no",cur:[],co:[],eim:[],tpmt:"nd"}},
- {k:"emb",l:"CU en embarazo",v:{dz:"cu",ext:"E2",sev:"moderada",hist:"falla5asa",age:30,wt:64,sex:"F",preg:"embarazo",cur:[],co:[],eim:[],tpmt:"nd"}}
+ {k:"emb",l:"CU en embarazo",v:{dz:"cu",ext:"E2",sev:"moderada",hist:"falla5asa",age:30,wt:64,sex:"F",preg:"embarazo",cur:[],co:[],eim:[],tpmt:"nd"}},
+ {k:"cuada",l:"CU con falla a adalimumab · 39 años",v:{dz:"cu",ext:"E3",sev:"moderada",hist:"tnf",tnff:"inmuno",tnfw:"sc",age:39,wt:70,sex:"M",preg:"no",cur:[],co:[],eim:[],tpmt:"nd"}},
+ {k:"rem",l:"EC en remisión con infliximab + azatioprina",v:{dz:"ec",loc:"L3",beh:"B1",pa:"no",act:"remision",hist:"fallaImm",age:35,wt:68,sex:"F",preg:"no",ecr:[],co:[],eim:[],tpmt:"nd"}}
 ];
 
 function readForm(){
   const fd=new FormData(F), g=n=>fd.get(n)||(OPT.includes(n)?DEF[n]:null);
-  const c={ipaa:g("ipaa"),pch:g("pch"),dz:g("dz"),ext:g("ext"),sev:g("sev"),asuc:g("asuc"),loc:g("loc"),l4:!!fd.get("l4"),beh:g("beh"),b2:g("b2"),b2l:g("b2l"),b3:g("b3"),pa:g("pa"),act:g("act"),postop:!!fd.get("postop"),hist:g("hist"),tnff:g("tnff"),sex:g("sex"),preg:g("preg"),tpmt:g("tpmt"),
+  const c={ipaa:g("ipaa"),pch:g("pch"),dz:g("dz"),ext:g("ext"),sev:g("sev"),asuc:g("asuc"),loc:g("loc"),l4:!!fd.get("l4"),beh:g("beh"),b2:g("b2"),b2l:g("b2l"),b3:g("b3"),pa:g("pa"),act:g("act"),postop:!!fd.get("postop"),hist:g("hist"),tnff:g("tnff"),tnfw:g("tnfw"),sex:g("sex"),preg:g("preg"),tpmt:g("tpmt"),
     age:parseInt(fd.get("age"))||0,wt:parseFloat(fd.get("wt"))||0,cur:fd.getAll("cur"),ecr:fd.getAll("ecr"),co:fd.getAll("co"),eim:fd.getAll("eim")};
   c.asucSet=!!fd.get("asuc");
   const SER={vhb:{pos:"hbsag",res:"antihbc",neg:"vhbNoInm"},tbc:{lat:"tbcl",act:"tbcAct"},vhc:{pos:"vhc"},vih:{pos:"vih"},vzv:{neg:"vzvneg"},ebv:{neg:"ebvneg"}};
   const SERN={vhb:"VHB",tbc:"TBC",vhc:"VHC",vih:"VIH",vzv:"VVZ",ebv:"VEB"};
   c.pend=[];Object.keys(SER).forEach(k=>{const v=fd.get("s_"+k)||"nd";if(v==="nd")c.pend.push(SERN[k]);else if(SER[k][v])c.co.push(SER[k][v])});if(c.sex!=="F")c.preg="no";
   if(!["tnf","multi"].includes(c.hist))c.tnff=null;
+  if(c.hist!=="tnf"||c.dz!=="cu")c.tnfw="nd";
   return c;
 }
 function setForm(v){
   F.reset();
   const o=Object.assign({},DEF,v);
-  ["ipaa","pch","dz","ext","sev","asuc","loc","beh","b2","b2l","b3","pa","act","hist","tnff","sex","preg","tpmt"].forEach(n=>{const el=F.querySelector(`input[name="${n}"][value="${o[n]}"]`);if(el)el.checked=true});
+  ["ipaa","pch","dz","ext","sev","asuc","loc","beh","b2","b2l","b3","pa","act","hist","tnff","tnfw","sex","preg","tpmt"].forEach(n=>{const el=F.querySelector(`input[name="${n}"][value="${o[n]}"]`);if(el)el.checked=true});
   $("#age").value=o.age||"";$("#wt").value=o.wt||"";
   ["cur","ecr","co","eim"].forEach(n=>(o[n]||[]).forEach(val=>{const el=F.querySelector(`input[name="${n}"][value="${val}"]`);if(el)el.checked=true}));
   if(o.l4)$("#l4").checked=true; if(o.postop)$("#postop").checked=true;
@@ -53,11 +56,11 @@ function vis(c){
   $$("[data-cnt]").forEach(el=>{const g=el.dataset.cnt;if(g==="ser"){const n=document.querySelectorAll('#g-ser input[type=radio]:checked:not([value="nd"])').length;el.textContent=n?`${n}/6 registradas`:"";return}const n=document.querySelectorAll(`#g-${g} input[type=checkbox]:checked`).length;el.textContent=n?n+" marcado"+(n>1?"s":""):""});
   ["q-ext","q-sev","q-cur"].forEach(i=>$("#"+i).hidden=p.pouch);$("#q-pch").hidden=!p.pouch;
   $("#q-asuc").hidden=c.sev!=="asuc"||p.pouch;$("#q-b2").hidden=c.beh!=="B2";$("#q-b3").hidden=c.beh!=="B3";
-  $("#q-tnf").hidden=!["tnf","multi"].includes(c.hist);$("#q-preg").hidden=c.sex!=="F";
+  $("#q-tnf").hidden=!["tnf","multi"].includes(c.hist);$("#q-tnfw").hidden=!(c.hist==="tnf"&&c.dz==="cu"&&["leve","moderada","grave"].includes(c.sev));$("#q-preg").hidden=c.sex!=="F";
 }
 
 /* ---------- helpers de presentación ---------- */
-function badge(id){const d=D[id];const b=CHILE[d.chile];return `<span class="badge ${b[1]}" title="${esc(d.chileTx||b[2])}">${b[0]}</span>`}
+function badge(id,dz){const d=D[id];const b=CHILE[chOf(id,dz)];return `<span class="badge ${b[1]}" title="${esc(d.chileTx||b[2])}">${b[0]}</span>`}
 function wk(w){return w<1?`día ${Math.max(1,Math.round(w*7))}`:`sem ${w}`}
 function kinBar(k,max){
   if(!k)return"";max=max||24;const P=w=>Math.min(100,w/max*100);
@@ -87,7 +90,7 @@ function render(){
   }
   const R=evaluate(c);lastR=R;
   let h=`<div class="casehead"><div class="k">Caso</div><h3>${esc(R.title)}</h3><div class="tags">${R.tags.map(([k,t])=>`<span class="tag ${k}">${esc(t)}</span>`).join("")}</div>
-   <div class="acts"><button class="btn pri" type="button" id="copy">Copiar resumen para la ficha</button><label class="toggle"><input type="checkbox" id="onlycl" ${onlyChile?"checked":""}> Solo disponibles en Chile</label></div></div>`;
+   <div class="acts"><button class="btn pri" type="button" id="copy">Copiar resumen para la ficha</button><label class="toggle"><input type="checkbox" id="onlycl" ${onlyChile?"checked":""}> Solo con registro en Chile</label></div></div>`;
   const prefs=R.items.filter(i=>i.tier==="pref"&&(!onlyChile||D[i.id].chile!=="no"));
   if(prefs.length){
     const main=prefs.filter(i=>!/Puente/.test(i.ph)).slice(0,4), bridge=prefs.filter(i=>/Puente/.test(i.ph));
@@ -95,7 +98,7 @@ function render(){
   }
   const bold=t=>t.replace(/^([^:<]{3,70}):/,"<b>$1:</b>");
   if(R.alerts.length)h+=`<div class="alerts">${R.alerts.map(a=>`<div class="al ${a.lvl}"><b class="ic">${a.lvl==="r"?"ALTO":a.lvl==="a"?"OJO":"NOTA"}</b><span>${bold(a.t)}</span></div>`).join("")}</div>`;
-  if(R.steps.length)h+=`<div class="box"><h4>Plan inmediato</h4><ol class="steps">${R.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`;
+  if(R.steps.length)h+=`<div class="box"><h4>${R.rem?"Seguimiento":"Plan inmediato"}</h4><ol class="steps">${R.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`;
   let hidden=0;
   TIERS.forEach(t=>{
     let its=R.items.filter(i=>i.tier===t);
@@ -107,7 +110,7 @@ function render(){
       const d=D[it.id],k=(d.kin||{})[c.dz],dl=doseLine(it,c.dz);
       const whys=it.why.filter((w,i,a)=>a.findIndex(x=>x.t===w.t)===i);
       const evk=t!=="evit"?"":whys.some(w=>w.ci)?["ci","Contraindicado"]:whys.some(w=>w.c==="x")?["rb","Riesgo mayor que el beneficio"]:["sb","Sin beneficio en este escenario"];
-      h+=`<div class="drow"><div class="nm"><b>${esc(d.n)}</b>${evk?`<span class="evk ${evk[0]}">${evk[1]}</span>`:""}<span class="ph">${esc(it.ph)}</span><span class="cls">${CLS[d.cl]}</span>${badge(it.id)}</div>
+      h+=`<div class="drow"><div class="nm"><b>${esc(d.n)}</b>${evk?`<span class="evk ${evk[0]}">${evk[1]}</span>`:""}<span class="ph">${esc(it.ph)}</span><span class="cls">${CLS[d.cl]}</span>${badge(it.id,c.dz)}</div>
       <button class="btn go" type="button" data-ficha="${it.id}" data-ph="${esc(it.ph)}">Ficha</button>
       ${dl?`<div class="dose">${esc(dl)}${d.kinTx?` <em>· inicio: ${esc(d.kinTx.charAt(0).toLowerCase()+d.kinTx.slice(1))}</em>`:""}</div>`:""}
       <ul class="why">${whys.map(w=>`<li class="${w.c}">${w.ci?"<b>Contraindicado:</b> ":""}${esc(w.t)}</li>`).join("")}</ul>
@@ -129,10 +132,10 @@ function render(){
     ${R.comboWarn?`<div class="al a" style="margin-bottom:8px"><b class="ic">OJO</b><span>Este paciente tiene factores que desaconsejan la tiopurina (edad, neoplasia, VEB negativo, TPMT o fragilidad): preferir infliximab en monoterapia con TDM proactivo o metotrexato.</span></div>`:""}
     <ul class="why">${w.map(x=>`<li class="n">${x}</li>`).join("")}</ul>
     ${c.hist==="multi"?`<p class="note" style="margin-top:8px">Terapia avanzada combinada (dos biológicos o biológico + JAK): series observacionales en refractariedad o MEI no controlada; ECCO 2026 no la recomienda fuera de centro experto (PP9).</p>`:""}</div>`;
-  }else if(c.hist==="multi"){
-    h+=`<div class="box"><h4>Terapia combinada avanzada</h4><p style="font-size:.86rem;color:var(--fg-2);margin:0">Dos terapias avanzadas (p. ej. vedolizumab + anti-TNF o anti-IL-23 + JAK) solo en refractariedad multimecanismo o MEI no controlada, en centro experto. Evidencia observacional; VEGA y DUET en fase 2. ECCO 2026 PP9: insuficiente para recomendarla de rutina.</p></div>`;
+  }else if(c.hist==="multi"&&!R.rem){
+    h+=`<div class="box"><h4>Terapia combinada avanzada</h4><p style="font-size:.86rem;color:var(--fg-2);margin:0">Dos terapias avanzadas (p. ej. vedolizumab + anti-TNF o anti-IL-23 + JAK) solo en refractariedad multimecanismo o MEI no controlada, en centro experto. Evidencia observacional y de fase 2 (VEGA, DUET). ECCO 2026 PP9: insuficiente para recomendarla de rutina.</p></div>`;
   }
-  if(R.fail.length)h+=`<div class="box"><h4>Si falla</h4><ul class="why">${R.fail.map(x=>`<li class="n">${esc(x)}</li>`).join("")}</ul></div>`;
+  if(R.fail.length)h+=`<div class="box"><h4>${R.rem?"Si hay dudas o recae":"Si falla"}</h4><ul class="why">${R.fail.map(x=>`<li class="n">${esc(x)}</li>`).join("")}</ul></div>`;
 
   const top=R.items.filter(i=>i.tier==="pref"&&D[i.id].kin&&D[i.id].kin[c.dz]);
   if(top.length){
@@ -141,7 +144,7 @@ function render(){
   }
   const gl=relGuides(R,c);
   if(gl.length){h+=`<details class="more gd"><summary>Dónde discrepan las guías <small>${gl.length} tema(s) · ${esc(gl.map(g=>GDRUG[g]).join(", "))}</small></summary><div class="box">${gl.map(g=>gTable(g)).join("")}</div></details>`}
-  if(c.hist==="multi")h+=`<p class="note">Refractario a ≥2 mecanismos: considerar ensayo clínico. Las moléculas en fase 2–3 están en la pestaña <a href="#pipeline">En investigación</a>.</p>`;
+  if(c.hist==="multi"&&!R.rem)h+=`<p class="note">Refractario a ≥2 mecanismos: considerar ensayo clínico. Las moléculas en fase 2–3 están en la pestaña <a href="#pipeline">En investigación</a>.</p>`;
   $("#res").innerHTML=h;
 }
 /* discrepancias: solo si el fármaco en conflicto aparece entre las sugerencias visibles */
@@ -209,10 +212,10 @@ function summary(){
   const R=lastR,c=lastC;let s=`${R.title} — ${R.tags.map(t=>t[1]).join(" · ")}\n`;
   if(R.alerts.length)s+="\nAlertas:\n"+R.alerts.map(a=>"- "+a.t.replace(/<[^>]+>/g,"")).join("\n")+"\n";
   if(R.steps.length)s+="\nPlan:\n"+R.steps.map((x,i)=>`${i+1}. ${x.replace(/<[^>]+>/g,"")}`).join("\n")+"\n";
-  ["pref","alt"].forEach(t=>{const its=R.items.filter(i=>i.tier===t);if(its.length)s+=`\n${TIERTX[t][0]}:\n`+its.map(i=>`- ${D[i.id].n} (${i.ph}; ${CHILE[D[i.id].chile][0]}): ${doseLine(i,c.dz)}`).join("\n")+"\n"});
+  ["pref","alt"].forEach(t=>{const its=R.items.filter(i=>i.tier===t);if(its.length)s+=`\n${TIERTX[t][0]}:\n`+its.map(i=>`- ${D[i.id].n} (${i.ph}; ${CHILE[chOf(i.id,c.dz)][0]}): ${doseLine(i,c.dz)}`).join("\n")+"\n"});
   const ev=R.items.filter(i=>i.tier==="evit"||i.tier==="prec");if(ev.length)s+="\nEvitar / precaución:\n"+ev.map(i=>`- ${D[i.id].n}: ${i.why.filter(w=>w.c!=="n"&&w.c!=="p").map(w=>(w.ci?"CONTRAINDICADO: ":"")+w.t).join("; ")||i.why.map(w=>w.t).join("; ")}`).join("\n")+"\n";
   if(R.fail.length)s+="\nSi falla:\n"+R.fail.map(x=>"- "+x).join("\n")+"\n";
-  s+="\nFuente: Decisión Terapéutica EII, Dr. Moisés Oropeza Hernández (ECCO 2026/2024, ACG 2025, AGA 2024–2025, Guía chilena 2026, STRIDE-III 2026). Apoyo a la decisión; no reemplaza el juicio clínico.";
+  s+="\nFuente: Decisión Terapéutica EII, Dr. Moisés Oropeza Hernández (ECCO 2026/2024, ACG 2025, AGA 2024–2025, Guía chilena 2026, PANCCO 2026, STRIDE-III 2026; versión dic 2026). Apoyo a la decisión; no reemplaza el juicio clínico.";
   return s;
 }
 

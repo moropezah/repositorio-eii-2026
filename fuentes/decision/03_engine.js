@@ -21,7 +21,7 @@ function evaluate(c){
   }else if(c.dz==="cu"){
     R.title="Colitis ulcerosa";
     R.tags.push(["cu",c.ext+" · "+({E1:"proctitis",E2:"izquierda",E3:"extensa"})[c.ext]]);
-    R.tags.push(["cu",({leve:"Leve",moderada:"Moderada",grave:"Grave ambulatoria",asuc:"Colitis aguda grave"})[c.sev]]);
+    R.tags.push(["cu",({remision:"En remisión",leve:"Leve",moderada:"Moderada",grave:"Grave ambulatoria",asuc:"Colitis aguda grave"})[c.sev]]);
   }else{
     R.title="Enfermedad de Crohn";
     R.tags.push(["ec",c.loc+(c.l4?"+L4":"")+" "+c.beh+(c.pa!=="no"?"p":"")]);
@@ -47,7 +47,7 @@ function evaluate(c){
   if(has("endemico"))alert("i","Zona endémica: serología de Strongyloides (o ivermectina empírica) y de Trypanosoma cruzi antes de inmunosuprimir.");
   if(age>=65||has("fragil"))alert("a","Adulto mayor: medir fragilidad (<a href=\"#fragilidad\">calculadora de Fried y escala clínica</a>) y polifarmacia; el riesgo documentado es el subtratamiento. Preferir mecanismos con buen perfil agrupado (vedolizumab, ustekinumab, anti-IL-23).");
   if(c.dz==="cu"&&eim("cep"))alert("i","CEP: ningún fármaco modifica su historia natural. Colonoscopía de vigilancia anual con cromoendoscopía desde el diagnóstico.");
-  if(c.sex==="F"&&c.preg==="embarazo")alert("a","Embarazo: la actividad, no el fármaco, determina el riesgo obstétrico. Mantener la terapia eficaz; manejo conjunto con obstetricia.");
+  if(c.sex==="F"&&c.preg==="embarazo")alert("a","Embarazo: la actividad, no el fármaco, determina el riesgo obstétrico. Mantener la terapia eficaz; manejo conjunto con obstetricia. Aspirina en dosis baja desde las 12–16 semanas para prevenir preeclampsia pretérmino (consenso global 2025).");
 
   /* ======================= COLITIS ULCEROSA ======================= */
   if(c.dz==="cu"&&!pouch){
@@ -59,7 +59,8 @@ function evaluate(c){
     if((sev==="leve"||sev==="moderada")&&["falla5asa","corticodep","corticorref","fallaImm"].includes(c.hist)){sev="grave";alert("i","Falla a terapia convencional: corresponde terapia de CU moderada-grave (ACG KC24).");}
     if((sev==="leve"||sev==="moderada")&&["tnf","multi"].includes(c.hist))sev="grave";
 
-    if(sev==="leve"||sev==="moderada"){
+    if(sev==="remision")remission(c,R,step,alert);
+    else if(sev==="leve"||sev==="moderada"){
       step("<b>Confirmar actividad</b>: calprotectina basal, descartar C. difficile y enteropatógenos.");
       if(c.ext==="E1"){
         add("mz_sup","pref","Inducción y mantención","Proctitis: 5-ASA rectal ≥1 g/d es de primera línea (ECCO R3, ACG R6); misma vía en mantención (ACG R18)");
@@ -102,8 +103,14 @@ function evaluate(c){
         R.tags.push(["","Post anti-TNF"]);
         [["upa","Mayor eficacia tras anti-TNF (AGA 2024)"],["tofa","Mayor eficacia tras anti-TNF (AGA 2024)"],["ust","Mayor eficacia tras anti-TNF (AGA 2024)"]].forEach(([id,w])=>add(id,"pref","Inducción y mantención",w));
         [["rzb","Eficacia intermedia tras anti-TNF (AGA)"],["gus","Eficacia intermedia tras anti-TNF (AGA)"],["miri","Eficacia intermedia tras anti-TNF (AGA)"],["fil","Eficacia intermedia tras anti-TNF (AGA)"]].forEach(([id,w])=>add(id,"alt","Inducción y mantención",w));
-        [["vdz","Menor eficacia tras anti-TNF (AGA 2024)"],["oza","Menor eficacia tras anti-TNF (AGA 2024)"],["etr","Menor eficacia tras anti-TNF (AGA 2024)"]].forEach(([id,w])=>add(id,"baja","Inducción y mantención",w));
+        const scF=c.tnfw==="sc"&&c.tnff!=="intol";
+        if(scF){
+          R.vdzFirst=true;
+          add("vdz","alt","Inducción y mantención","Tras falla a adalimumab o golimumab superó a infliximab: remisión sin corticoides sem 14 33 % vs 18 % (EFFICACI 2026, ECA, n = 151). La AGA 2024, previa a este ensayo, la ubica en menor eficacia tras anti-TNF");
+        }else add("vdz","baja","Inducción y mantención","Menor eficacia tras anti-TNF (AGA 2024)"+(c.tnfw!=="ifx"&&c.tnff!=="intol"?". Si el que falló fue adalimumab o golimumab, márcalo en el paso 4: cambia el orden (EFFICACI 2026)":""));
+        [["oza","Menor eficacia tras anti-TNF (AGA 2024)"],["etr","Menor eficacia tras anti-TNF (AGA 2024)"]].forEach(([id,w])=>add(id,"baja","Inducción y mantención",w));
         tnfSecond(c,add,["ifx","ada","gol"]);
+        if(scF){const it=R.items.find(x=>x.id==="ifx"&&x.ph==="Inducción y mantención");if(it)it.why.push({c:"w",t:"Tras falla a un anti-TNF subcutáneo rindió menos que vedolizumab (EFFICACI: 18 % vs 33 %). El ensayo no separó por tipo de falla en su resultado principal"})}
       }else{
         R.tags.push(["risk","Refractario multimecanismo"]);
         add("upa","pref","Inducción y mantención","Mejor rendimiento relativo en multiexpuestos; reinducción con 45 mg posible");
@@ -117,7 +124,7 @@ function evaluate(c){
       }
       add("aza","evit","Inducción","Tiopurina o metotrexato en monoterapia no inducen remisión (ECCO R10/R13, ACG R23)");
       if(R.items.some(i=>i.id==="ifx"&&ti(i.tier)<=1))R.combo="cu";
-      R.fail.push("Falla primaria (sin respuesta al final de la inducción con nivel adecuado) → cambiar de mecanismo.","Pérdida secundaria con nivel bajo sin anticuerpos → intensificar; con anticuerpos altos → cambio intraclase ± inmunomodulador.","Falla a ≥2 mecanismos → JAK si no se usó, cirugía o ensayo clínico.");
+      R.fail.push("Falla primaria (sin respuesta al final de la inducción con nivel adecuado) → cambiar de mecanismo.","Pérdida secundaria con nivel bajo sin anticuerpos → intensificar; con anticuerpos altos → cambio intraclase ± inmunomodulador, o vedolizumab si el que falló fue adalimumab o golimumab (EFFICACI 2026).","Falla a ≥2 mecanismos → JAK si no se usó, cirugía o ensayo clínico.");
       R.guides.add("jak");if(R.combo)R.guides.add("combo");
     }
     else if(sev==="asuc"){
@@ -131,6 +138,7 @@ function evaluate(c){
         step("Suspender AINE, opioides, anticolinérgicos y antidiarreicos. Sin antibióticos de rutina (ACG R48) ni NPT para reposo intestinal (ACG R49).");
         step("<b>Interconsulta precoz a cirugía</b> y tamizaje prebiológico inmediato (TBC, VHB) para no retrasar el rescate.");
         step("<b>Evaluar el día 3</b> con índice de Oxford: >8 deposiciones/día, o 3–8 con PCR >45 mg/L, predice ~85 % de colectomía.");
+        step("<b>Tofacitinib junto al corticoide desde el ingreso</b>: aún no de rutina. En TACOS mejoró la respuesta al día 7 (83 % vs 59 %); un segundo ECA (2026, 62 aleatorizados, terminado antes de tiempo) no alcanzó su desenlace principal (falla al día 6 24 % vs 36 %).");
         add("mpred","pref","Inducción","Primera línea (ECCO R43, ACG R50, AGA 2026)");
         add("hc","alt","Inducción","Equivalente a metilprednisolona");
         add("mz_or","evit","Inducción","Agregar 5-ASA oral no aporta (ECCO R44)");
@@ -151,10 +159,11 @@ function evaluate(c){
         step("<b>Cirugía presente en la decisión</b>: colectomía si hay perforación, hemorragia masiva o megacolon tóxico, o si el rescate falla en 5–7 días.");
         step("Antes de infliximab: confirmar TBC y VHB. Antes de ciclosporina: colesterol, Mg, creatinina y PA.");
         const ifxFail=["tnf","multi"].includes(c.hist)&&c.tnff!=="intol";
-        add("ifx",ifxFail?"prec":"pref","Rescate",ifxFail?"Falla previa a anti-TNF: preferir ciclosporina o JAK":"Infliximab o ciclosporina, equivalentes en colectomía (CYSIF, CONSTRUCT; ECCO R45, ACG R51). Cubierto por LRS (CU grave corticorrefractaria hospitalizada)","5 mg/kg; albúmina baja o PCR alta: considerar 10 mg/kg o segunda dosis precoz (ECCO R46, PREDICT-UC)");
+        add("ifx",ifxFail?"prec":"pref","Rescate",ifxFail?"Falla previa a anti-TNF: preferir ciclosporina o JAK":"Infliximab o ciclosporina, equivalentes en colectomía (CYSIF, CONSTRUCT; ECCO R45, ACG R51). Cubierto por LRS (CU grave corticorrefractaria hospitalizada)","5 mg/kg; albúmina baja o PCR alta: considerar 10 mg/kg o segunda dosis precoz (ECCO R46)");
+        add("ifx",ifxFail?"prec":"pref","Rescate","PREDICT-UC: iniciar con 10 mg/kg no superó a 5 mg/kg en respuesta al día 7 ni en colectomía a 3 meses. Posible ventaja solo con aclaramiento alto (análisis secundario)");
         add("csa",c.hist==="fallaImm"?"alt":"pref","Rescate",c.hist==="fallaImm"?"Falla previa a tiopurina: sin puente de mantención natural; considerar vedolizumab como mantención (ACG R54)":"Equivalente a infliximab; vida media corta (ventaja si se va a cirugía)");
-        add("tofa","alt","Rescate","TACOS (ECA): respuesta 83 % vs 59 %, menos rescate. Guía chilena 2026 R21 (fuerte); ECCO PP2; AGA 2026","10 mg c/8 h (fuera de ficha) o 10 mg c/12 h");
-        add("upa","alt","Rescate","Series: sobrevida libre de colectomía a 90 días ~84 %; comparativa 2026 con tofacitinib","45 mg/d");
+        add("tofa","alt","Rescate","Guía chilena 2026 R21 (fuerte); ECCO PP2; AGA 2026; PANCCO 2026. TACOS (ECA, n = 104) lo probó junto al corticoide EV, no como rescate tras su falla: respuesta 83 % vs 59 %","10 mg c/12 h (fuera de ficha). 10 mg c/8 h no mostró ventaja en un ECA piloto de 2026 (n = 72)");
+        add("upa","alt","Rescate","Series: sobrevida libre de colectomía a 90 días ~84 %. Cohorte 2026 (n = 150): colectomía a 52 semanas 23 % vs 43 % con tofacitinib; retrospectiva","45 mg/d");
         add("vdz","evit","Rescate","No como rescate");add("oza","evit","Rescate","Sin evidencia");add("etr","evit","Rescate","Sin evidencia");
         R.fail.push("Sin respuesta al rescate en 5–7 días → colectomía subtotal con ileostomía.","Mantención: tras infliximab → infliximab ± tiopurina (ACG R52); tras ciclosporina → tiopurina (ACG R53) o vedolizumab (ACG R54); tras JAK → el mismo JAK.");
         R.guides.add("asuc");if(!ifxFail)R.combo="cu";
@@ -200,7 +209,8 @@ function evaluate(c){
       R.fail.push("Rutgeerts ≥ i2b → iniciar o escalar terapia avanzada (anti-TNF, vedolizumab, ustekinumab).");
     }
 
-    if(c.act!=="remision"){
+    if(c.act==="remision"){if(!c.postop)remission(c,R,step,alert)}
+    else{
       if(mild){
         step("<b>Bajo riesgo y actividad leve</b>: tratamiento de inducción sin mantención obligatoria; monitorizar con calprotectina, PCR e imagen (ACG KC39).");
         if(ileal){
@@ -225,13 +235,13 @@ function evaluate(c){
           add("pred","alt","Puente","Opcional mientras actúa la terapia avanzada (AGA R15)");
           if(ileal&&c.act==="moderada"&&!grave)add("bud_cir","alt","Puente","Ileocecal moderada: puente no sistémico");
         }
-        step("<b>Terapia avanzada precoz</b> (AGA R15; ACG R3: no exige falla a terapia convencional).");
+        step("<b>Terapia avanzada precoz</b> (AGA R15; ACG R3: no exige falla a terapia convencional)."+(c.hist==="naive"?" PROFILE a 5 años en recién diagnosticados: 6 cirugías abdominales con anti-TNF desde el inicio vs 28 con escalamiento gradual (193 por grupo).":""));
         step("<b>Imagen basal</b> (enteroRM o ecografía intestinal) e ileocolonoscopía con SES-CD para tener con qué medir la respuesta.");
         const naive=["naive","falla5asa","corticodep","corticorref","fallaImm"].includes(c.hist);
         if(naive){
           R.tags.push(["","Naïve a terapia avanzada"]);
           [["ifx","Mayor eficacia en naïve (AGA 2025); el más estudiado en enfermedad grave y penetrante"],["ada","Mayor eficacia en naïve (AGA 2025)"],["rzb","Mayor eficacia en naïve (AGA 2025)"],["gus","Mayor eficacia en naïve (AGA 2025)"],["ust","Mayor eficacia en naïve (AGA 2025); equivalente a adalimumab (SEAVUE)"],["miri","Mayor eficacia en naïve (AGA 2025)"],["vdz","Mayor eficacia en naïve (AGA 2025), inicio lento (hasta 14 semanas)"]].forEach(([id,w])=>add(id,"pref","Inducción y mantención",w));
-          add("upa","baja","Inducción y mantención","Menor eficacia relativa en naïve según AGA 2025; FDA y ACG lo posicionan tras anti-TNF");
+          add("upa","baja","Inducción y mantención","Menor eficacia relativa en naïve según AGA 2025; ACG lo posiciona tras anti-TNF. La FDA lo permite antes solo si el anti-TNF no es aconsejable (oct 2025)");
           add("czp","baja","Inducción y mantención","Menor eficacia relativa (AGA 2025)");
           if(!ecRisk){add("aza","alt","Mantención","Mantención tras inducción con corticoides en bajo riesgo (AGA R6, ACG R9)");add("mtx","alt","Mantención","SC/IM 25 → 15 mg/semana (AGA R7, ACG R11)");}
           else{add("aza","baja","Mantención","En alto riesgo, la monoterapia con inmunomodulador queda corta");}
@@ -268,7 +278,7 @@ function evaluate(c){
         ["ada","ifx"].forEach(id=>{const it=R.items.find(x=>x.id===id&&x.ph==="Inducción y mantención");if(it&&ti(it.tier)>0&&ti(it.tier)<3){it.tier="pref";it.why.push({c:"p",t:"Estenosis inflamatoria: CREOLE"})}});
       }
       if(c.b2==="fibrotica"||c.b2==="mixta"){
-        if(c.b2l==="corta")step("<b>Estenosis fibrótica corta (≤5 cm) y accesible</b>: dilatación endoscópica con balón (18–20 mm); repetible. Sin fístula ni absceso asociados.");
+        if(c.b2l==="corta")step("<b>Estenosis fibrótica corta (≤5 cm) y accesible</b>: dilatación endoscópica con balón (18–20 mm); repetible. Sin fístula ni absceso asociados. En estenosis <3 cm la estricturotomía endoscópica recurrió menos a 1 año que el balón (30 % vs 55 %; BEST-CD, n = 106), pero solo en centro experto.");
         else step("<b>Estenosis larga, múltiple o con fístula</b>: cirugía (resección o estricturoplastía).");
         step("Sin terapia médica antifibrótica aprobada; los anti-TL1A se estudian con ese objetivo.");
       }
@@ -286,7 +296,7 @@ function evaluate(c){
       step("<b>RM de pelvis</b> (clasificación de Parks, MAGNIFI-CD/Van Assche) y evaluación por coloproctología.");
       if(c.pa==="simple"){
         step("<b>Fístula simple</b>: asintomática y sin actividad luminal puede observarse; si es baja con recto sano, la fistulotomía es opción (coloproctología). Clasificar con <a href=\"#scores\">TOpClass</a>.");
-        add("ifx","pref","Perianal","Fístula simple sintomática o persistente: anti-TNF es la única clase con ECA de cierre fistuloso (ACCENT II)","5 mg/kg sem 0-2-6; objetivo valle ≥10 µg/mL");
+        add("ifx","pref","Perianal","Fístula simple sintomática o persistente: anti-TNF es la clase con más evidencia de cierre fistuloso (ACCENT II)","5 mg/kg sem 0-2-6; objetivo valle ≥10 µg/mL");
         add("ada","alt","Perianal","Anti-TNF SC (CHARM subanálisis)");
         add("cipro","alt","Perianal","Control sintomático: mejora el drenaje, pero el cierre es pobre y recae al suspender (Thia 2009: remisión 30 % vs 12,5 % placebo, n = 25, p = 0,41). Mejor tolerado que metronidazol","500 mg c/12 h × 4–8 semanas");
         add("metro","alt","Perianal","Control sintomático; peor tolerancia (abandono 71 % en Thia 2009, neuropatía en uso prolongado)","500 mg c/12 h × 4–8 semanas");
@@ -294,17 +304,18 @@ function evaluate(c){
         step("<b>Examen bajo anestesia</b> con drenaje y setón laxo antes de la terapia avanzada (ACG KC50). Definir el objetivo con <a href=\"#scores\">TOpClass</a> (2a cierre, 2b control de síntomas, 2c-3 desfuncionalización o proctectomía).");
         step("Retirar el setón tras la inducción; cirugía reparadora (colgajo de avance, LIFT) solo con recto sin actividad. Refractario: desfuncionalización o proctectomía.");
         const tnfF=["tnf","multi"].includes(c.hist)&&(c.tnff==="primaria"||c.tnff==="farmaco");
-        add("ifx",tnfF?"baja":"pref","Perianal",tnfF?"Falla de mecanismo a anti-TNF":"Única clase con ECA de cierre fistuloso (ACCENT II; ACG R24). Cubierto por LRS (EC fístula perianal compleja)","5 mg/kg sem 0-2-6; objetivo valle ≥10 µg/mL");
+        add("ifx",tnfF?"baja":"pref","Perianal",tnfF?"Falla de mecanismo a anti-TNF":"La mayor evidencia de cierre fistuloso (ACCENT II; ACG R24). Cubierto por LRS (EC fístula perianal compleja)","5 mg/kg sem 0-2-6; objetivo valle ≥10 µg/mL");
         add("ada",tnfF?"baja":"alt","Perianal","ACG R25 (condicional); CHARM subanálisis");
         add("metro","alt","Perianal","Antibiótico + anti-TNF mejora la respuesta (ACG R26, ADAFI)");
         add("cipro","alt","Perianal","Antibiótico + anti-TNF (ADAFI)");
-        add("ust",tnfF?"alt":"baja","Perianal","ACG R28 (condicional, evidencia muy baja)");
+        add("gus","alt","Perianal","FUZION (ECA fase 3): cierre clínico más RM sin colecciones a la sem 24 28 % y 27 % vs 10 % con placebo, incluidos pacientes con biológicos previos. Presentado en congresos, sin publicación completa a dic 2026","200 mg EV sem 0-4-8 → 100 mg SC c/8 sem o 200 mg SC c/4 sem");
+        add("ust","alt","Perianal","ECA de GETAID 2026, pequeño (n = 32; 69 % con falla a anti-TNF): remisión clínica y por RM sem 12 62 % vs 25 %, pero 31 % a la sem 48. ACG R28 (condicional)");
         add("upa",tnfF?"alt":"baja","Perianal","Análisis post hoc de 3 ECA (ACG R29)");
-        add("rzb","baja","Perianal","Datos limitados");add("gus","baja","Perianal","Datos limitados");
+        add("rzb","baja","Perianal","Datos limitados");add("miri","baja","Perianal","Sin ensayo en fístula perianal");
         add("vdz","baja","Perianal","ACG R27 (condicional, evidencia muy baja); no como monoterapia inicial");
         if(!tnfF)R.combo="ec";
         alert("i","Infliximab SC no se cubre por LRS con enfermedad perianal.");
-        R.fail.push("Fístula compleja sin cierre con infliximab optimizado (valle ≥10–20 µg/mL) → ustekinumab, upadacitinib o anti-IL-23; reevaluar cirugía.");
+        R.fail.push("Fístula compleja sin cierre con infliximab optimizado (valle ≥10–20 µg/mL) → guselkumab, ustekinumab o upadacitinib; reevaluar cirugía.");
       }
     }
   }
@@ -372,7 +383,7 @@ function evaluate(c){
     const hasAdv=R.items.some(i=>ADV.includes(D[i.id].cl)&&ti(i.tier)<=1);
     if(!pouch&&sysE.length&&!hasAdv){
       const tx=sysE.map(k=>MEIN[k]).join(", ");
-      step(`<b>Manifestación extraintestinal con curso propio</b> (${tx}): justifica terapia avanzada aunque la actividad luminal sea leve; elegir un fármaco que trate la EII y la MEI, con reumatología, oftalmología o dermatología (ECCO MEI 2024).`);
+      step(`<b>Manifestación extraintestinal con curso propio</b> (${tx}): justifica terapia avanzada aunque el intestino esté con poca actividad o en remisión; elegir un fármaco que trate la EII y la MEI, con reumatología, oftalmología o dermatología (ECCO MEI 2024).`);
       const cand=c.dz==="cu"?["ifx","ada","gol","ust","rzb","gus","upa","tofa"]:["ifx","ada","ust","rzb","gus","upa"];
       cand.forEach(id=>add(id,"alt","Inducción y mantención",`Por MEI (${tx})`));
       R.fail.push("La MEI sigue activa con la EII en remisión → cambiar a un mecanismo con eficacia demostrada en esa MEI (ver motivos en cada fármaco).");
@@ -498,8 +509,9 @@ function evaluate(c){
       if(isS)down(it,"evit",p==="lactancia"?"Lactancia: evitar S1P":p==="embarazo"?"Teratogénico: no usar en el embarazo":"Teratogénico: lavado antes de concebir (ozanimod 3 meses, etrasimod 1–2 semanas)",p==="embarazo");
       if(id==="mtx")down(it,"evit",p==="deseo"?"Teratogénico y abortivo: suspender 3–6 meses antes de concebir":p==="lactancia"?"Se excreta en la leche: no usar en lactancia":"Teratogénico y abortivo: no usar en el embarazo",p!=="deseo");
       if(isTio&&p==="embarazo")warn(it,"No iniciar durante el embarazo; continuar si ya estaba en uso");
-      if((isT||k==="int"||k==="p40")&&it.tier!=="evit"){up(it,p==="lactancia"?"Compatible con lactancia":"Datos de seguridad en embarazo (PIANO)");if(isT&&p==="embarazo")warn(it,"Exposición en 3er trimestre: diferir vacunas vivas del lactante hasta los 6 meses")}
-      if(k==="p19")warn(it,"Datos limitados en embarazo: continuar si ya en uso, decisión individual");
+      if((isT||k==="int"||k==="p40")&&it.tier!=="evit"){up(it,p==="lactancia"?"Compatible con lactancia":"Datos de seguridad en embarazo (PIANO)");}
+      if(k==="p19")pos(it,"Consenso global 2025: mantener si ya está en uso, también en lactancia; datos directos limitados");
+      if((isT||safe)&&p==="embarazo")warn(it,"Lactante expuesto: rotavirus en fecha, pero diferir la BCG (en Chile se pone al nacer): avisar a neonatología (consenso global 2025)");
       if(id==="czp"&&p!=="lactancia")pos(it,"Transferencia placentaria mínima");
       if(id==="cipro")down(it,"evit","Evitar quinolonas en embarazo");
     }
@@ -521,16 +533,40 @@ function evaluate(c){
   /* orden dentro de cada nivel: según contexto */
   const SAFE={int:0,p40:0,p19:0,asa:0,abx:0,prob:0,cort:1,tnf:1,s1p:2,jak:2,imm:2,cni:2};
   const spd=it=>{const k=(D[it.id].kin||{})[c.dz];return k?k.on[0]:/Rescate|Puente/.test(it.ph)?0:6};
-  const sf=it=>SAFE[D[it.id].cl]??1, cl=it=>CHILE_ORDER[D[it.id].chile];
+  const sf=it=>SAFE[D[it.id].cl]??1, cl=it=>CHILE_ORDER[chOf(it.id,c.dz)];
   const severe=(c.dz==="cu"&&!pouch&&["grave","asuc"].includes(c.sev))||(c.dz==="ec"&&c.act==="grave");
   const frailCtx=age>=65||has("fragil")||has("infRec")||has("neoActiva")||has("neo5");
   let keys;
   if(severe){keys=[spd,sf,cl];R.order="rapidez de acción y luego seguridad (actividad grave)"}
   else if(frailCtx){keys=[sf,cl,spd];R.order=age>=65?"seguridad, disponibilidad en Chile y rapidez de acción (adulto mayor)":"seguridad, disponibilidad en Chile y rapidez de acción (riesgo infeccioso u oncológico)"}
   else{keys=[cl,spd,sf];R.order="disponibilidad en Chile y luego rapidez de acción"}
-  if(c.dz==="ec"&&c.pa&&c.pa!=="no"){keys.unshift(it=>/perianal/i.test(it.ph)?0:1);R.order="eficacia perianal primero; luego "+R.order}
+  if(c.dz==="ec"&&c.pa&&c.pa!=="no"){const PR={ifx:0,ada:1,gus:2,ust:3,upa:4};keys.unshift(it=>/perianal/i.test(it.ph)?(PR[it.id]??5):9);R.order="evidencia en fístula perianal primero; luego "+R.order}
   R.items.sort((a,b)=>{let d=ti(a.tier)-ti(b.tier);for(const f of keys){if(d)break;d=f(a)-f(b)}return d});
+  /* EFFICACI: tras falla a anti-TNF SC, vedolizumab antes que otro anti-TNF si comparten nivel */
+  if(R.vdzFirst){
+    const same=i=>i.ph==="Inducción y mantención",v=R.items.find(i=>i.id==="vdz"&&same(i));
+    if(v){const mv=R.items.filter(i=>D[i.id].cl==="tnf"&&same(i)&&i.tier===v.tier&&R.items.indexOf(i)<R.items.indexOf(v));
+      R.items=R.items.filter(i=>!mv.includes(i));R.items.splice(R.items.indexOf(v)+1,0,...mv);}
+  }
   return R;
+}
+
+/* ---------- remisión: seguimiento y desescalada (no ordena fármacos) ---------- */
+function remission(c,R,step,alert){
+  const cu=c.dz==="cu",colon=cu?c.ext!=="E1":c.loc!=="L1";
+  R.rem=true;
+  alert("i","En remisión: esta pantalla orienta el seguimiento y la desescalada; no propone iniciar fármacos por la actividad intestinal.");
+  step(`<b>Confirmar que la remisión es objetiva</b>: sin síntomas, PCR normal, calprotectina &lt;200 µg/g (&lt;100 indica control profundo) y ${cu?"Mayo endoscópico 0":"SES-CD ≤2"} (STRIDE-III).`);
+  if(cu)step("<b>Mantener lo que logró la remisión</b>. Con 5-ASA, oral ≥2 g/d (ECCO 2026). El corticoide no es mantención.");
+  else step("<b>Mantener lo que logró la remisión</b>. Ni la prednisona ni la budesonida mantienen la remisión (ACG R6). EC leve de bajo riesgo sin tratamiento: calprotectina cada 6 meses el primer año y reevaluar con endoscopía o imagen a los 12 meses (DK-MONITOR 2026).");
+  if(cu)step("<b>Si está con anti-TNF, continuar</b>. En BIOSTOP (n = 172, remisión profunda) retirarlo dio más brotes a 2 años (52 % vs 12 %) y menos remisión endoscópica (80 % vs 96 %). Si el paciente quiere suspender: decisión compartida y control estrecho.");
+  else step("<b>Si está con infliximab + inmunosupresor, retirar primero el inmunosupresor</b>, no el infliximab. SPARE, recaída a 2 años: 14 % con ambos, 10 % sin inmunosupresor y 36 % sin infliximab. AGA 2025: retirarlo tras ≥6 meses de remisión (R13–R14).");
+  if(cu)step("<b>Si está con infliximab + tiopurina</b>, retirar primero la tiopurina; el dato viene de EC (SPARE, AGA R13).");
+  if(cu||c.hist==="tnf"||c.hist==="multi")step(`<b>Si está con un JAK</b>, usar la menor dosis que mantenga la remisión (${cu?"tofacitinib 5 mg c/12 h o upadacitinib 15 mg/d":"upadacitinib 15 mg/d"}).`);
+  step(`<b>Control de actividad</b>: síntomas, PCR y calprotectina al menos cada 12 meses; más seguido (cada 3–6 meses) con curso agresivo, recaídas frecuentes o biomarcadores inestables. ${cu?"Con controles normales no se requiere endoscopía de rutina para medir actividad":"Con controles normales, imagen o endoscopía cada ~5 años si cambiaría la conducta"} (DK-MONITOR 2026, consenso danés). Niveles de fármaco solo si hay sospecha de falla.`);
+  if(colon)step("<b>Vigilancia de displasia</b>, aparte del control de actividad: colonoscopía desde los 6–8 años de síntomas"+(cu?"":" si hay compromiso colónico extenso")+"; con CEP, anual desde el diagnóstico.");
+  R.fail.push("Síntomas o calprotectina en alza → confirmar inflamación con endoscopía o ecografía intestinal, y optimizar lo actual antes de cambiar.","Síntomas sin inflamación → buscar intestino irritable, malabsorción de sales biliares o sobrecrecimiento; no escalar.");
+  R.fail.push(cu?"Recaída tras retirar un anti-TNF → retratar con anti-TNF (éxito en 20 de 27; BIOSTOP).":"Recaída tras retirar infliximab → retratar con infliximab (remisión en 22 de 23; SPARE).");
 }
 
 function tnfSecond(c,add,ids){

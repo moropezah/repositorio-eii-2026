@@ -211,6 +211,7 @@ ol.steps li b{color:var(--fg)}
 .badge{font-size:.66rem;font-weight:700;letter-spacing:.04em;border-radius:5px;padding:1px 7px;white-space:nowrap}
 .badge.lrs{background:color-mix(in srgb,var(--verde) 17%,transparent);color:var(--verde)}
 .badge.isp{background:color-mix(in srgb,var(--marino) 15%,transparent);color:var(--marino)}
+.badge.isx{background:color-mix(in srgb,var(--ambar) 17%,transparent);color:var(--ambar)}
 .badge.gen{background:color-mix(in srgb,var(--fg-3) 15%,transparent);color:var(--fg-2)}
 .badge.no{background:color-mix(in srgb,var(--rojo) 14%,transparent);color:var(--rojo)}
 .badge.pipe{background:color-mix(in srgb,var(--inv) 16%,transparent);color:var(--inv)}
@@ -554,6 +555,7 @@ fieldset.blk{box-shadow:var(--sh)}
           <input type="radio" name="ext" id="ext-3" value="E3"><label for="ext-3">E3<small>Extensa</small></label>
         </div></div>
         <div class="q" id="q-sev"><span class="ql">Actividad</span><div class="seg cu">
+          <input type="radio" name="sev" id="sev-r" value="remision"><label for="sev-r">Remisión<small>seguimiento y desescalada</small></label>
           <input type="radio" name="sev" id="sev-l" value="leve"><label for="sev-l">Leve<small>Mayo 3–5</small></label>
           <input type="radio" name="sev" id="sev-m" value="moderada"><label for="sev-m">Moderada<small>Mayo 6–10</small></label>
           <input type="radio" name="sev" id="sev-g" value="grave"><label for="sev-g">Grave ambulatoria<small>Mayo 11–12</small></label>
@@ -608,7 +610,7 @@ fieldset.blk{box-shadow:var(--sh)}
           <input type="radio" name="pa" id="pa-a" value="absceso"><label for="pa-a">Absceso perianal</label>
         </div></div>
         <div class="q"><span class="ql">Actividad luminal</span><div class="seg ec">
-          <input type="radio" name="act" id="act-r" value="remision"><label for="act-r">Remisión<small>p. ej. posquirúrgico</small></label>
+          <input type="radio" name="act" id="act-r" value="remision"><label for="act-r">Remisión<small>seguimiento o posquirúrgico</small></label>
           <input type="radio" name="act" id="act-l" value="leve"><label for="act-l">Leve<small>HBI 5–7 · CDAI 150–219</small></label>
           <input type="radio" name="act" id="act-m" value="moderada"><label for="act-m">Moderada<small>HBI 8–16 · CDAI 220–450</small></label>
           <input type="radio" name="act" id="act-g" value="grave"><label for="act-g">Grave<small>HBI &gt;16 · CDAI &gt;450 / hospitalizado</small></label>
@@ -642,6 +644,10 @@ fieldset.blk{box-shadow:var(--sh)}
           <input type="radio" name="tnff" id="tf-i" value="inmuno"><label for="tf-i">Secundaria inmunogénica<small>nivel bajo + anticuerpos</small></label>
           <input type="radio" name="tnff" id="tf-f" value="farmaco"><label for="tf-f">Secundaria con nivel adecuado</label>
           <input type="radio" name="tnff" id="tf-x" value="intol"><label for="tf-x">Intolerancia</label>
+        </div></div>
+        <div class="q" id="q-tnfw"><span class="ql">¿Qué anti-TNF falló? <small>(opcional; cambia el orden)</small></span><div class="seg cu">
+          <input type="radio" name="tnfw" id="tw-s" value="sc"><label for="tw-s">Adalimumab o golimumab</label>
+          <input type="radio" name="tnfw" id="tw-i" value="ifx"><label for="tw-i">Infliximab</label>
         </div></div>
       </fieldset>
 
@@ -990,15 +996,15 @@ fieldset.blk{box-shadow:var(--sh)}
 <section class="vista" id="v-pipeline">
   <p class="eyebrow">Horizonte · no es estándar de manejo</p>
   <h2 class="sec">En investigación</h2>
-  <p class="lead">Moléculas sin aprobación FDA/EMA para EII a octubre de 2026. Se muestran por fase y con el estado regulatorio conocido. En el paciente refractario, la conducta práctica es la derivación a ensayo clínico.</p>
+  <p class="lead">Moléculas sin aprobación FDA/EMA para EII a diciembre de 2026. Se muestran por fase y con el estado regulatorio conocido. En el paciente refractario, la conducta práctica es la derivación a ensayo clínico.</p>
   <div class="cards" id="pcards"></div>
 </section>
 
 <!-- ================= GUÍAS ================= -->
 <section class="vista" id="v-guias">
-  <p class="eyebrow">ECCO · ACG · AGA · Chile</p>
+  <p class="eyebrow">ECCO · ACG · AGA · Chile · PANCCO</p>
   <h2 class="sec">Dónde coinciden y dónde no</h2>
-  <p class="lead">Las cuatro fuentes se ponderan igual. Cuando discrepan, se muestran las posturas antes de concluir.</p>
+  <p class="lead">ECCO, ACG, AGA y la guía chilena se ponderan igual; PANCCO y BSG se citan como complemento. Cuando discrepan, se muestran las posturas antes de concluir.</p>
   <div id="gcmp"></div>
   <h3 style="font-size:1.25rem;margin:28px 0 4px">Qué cambió respecto de las versiones previas</h3>
   <div class="tl" id="gtl"></div>
@@ -1008,11 +1014,16 @@ fieldset.blk{box-shadow:var(--sh)}
 <section class="vista" id="v-fuentes">
   <p class="eyebrow">Referencias</p>
   <h2 class="sec">Fuentes</h2>
+  <details class="more"><summary>Cambios de esta herramienta <small>diciembre 2026</small></summary><div class="box"><ul class="why">
+    <li class="n"><b>28 dic 2026.</b> CU: vedolizumab sube tras falla a adalimumab o golimumab (EFFICACI). EC perianal: guselkumab (FUZION) y ustekinumab (GETAID) pasan a alternativa; mirikizumab baja por falta de datos. Colitis aguda grave: dosis de tofacitinib e infliximab ajustadas a los ensayos. Embarazo según el consenso global 2025.</li>
+    <li class="n"><b>28 dic 2026.</b> Nuevo escenario de remisión en CU y EC. Situación en Chile por enfermedad. En investigación y guías al día, con PANCCO 2026.</li>
+    <li class="n"><b>2 nov 2026.</b> Predictores en colitis aguda grave. <b>21 oct 2026.</b> Metas STRIDE-III.</li>
+  </ul></div></details>
   <ol class="refs" id="refs"></ol>
-  <p class="note">Situación en Chile según datos abiertos FONASA/LRS (mayo de 2026), Protocolos LRS 2024 y registro ISP, tomada del Repositorio EII 2026. Certolizumab, risankizumab y ozanimod se revisaron en los folletos del ISP en diciembre de 2026. La disponibilidad comercial y las presentaciones cambian: confirmar con farmacia antes de prescribir. Las presentaciones listadas son las más habituales a nivel internacional.</p>
+  <p class="note">Situación en Chile según datos abiertos FONASA/LRS (mayo de 2026), Protocolos LRS 2024 y registro ISP, tomada del Repositorio EII 2026. Certolizumab, risankizumab, ozanimod y guselkumab se revisaron en sus folletos chilenos en diciembre de 2026; la situación se muestra por enfermedad («ISP · otra indicación» = con registro, pero el folleto revisado no incluye esa enfermedad). La página oficial de la Ley Ricarte Soto mantiene infliximab o adalimumab en EC. La disponibilidad comercial y las presentaciones cambian: confirmar con farmacia antes de prescribir. Las presentaciones listadas son las más habituales a nivel internacional.</p>
 </section>
 
-<footer class="foot">Herramienta diseñada y desarrollada por el Dr. Moisés Oropeza Hernández · Residente de Gastroenterología, UANDES · Clínica Dávila / Clínica Universidad de los Andes · Versión octubre 2026. Material de apoyo docente; la decisión final corresponde al equipo tratante.</footer>
+<footer class="foot">Herramienta diseñada y desarrollada por el Dr. Moisés Oropeza Hernández · Residente de Gastroenterología, UANDES · Clínica Dávila / Clínica Universidad de los Andes · Versión diciembre 2026. Material de apoyo docente; la decisión final corresponde al equipo tratante.</footer>
 </main>
 
 <div class="scrim" id="scrim" hidden></div>

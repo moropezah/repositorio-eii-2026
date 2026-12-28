@@ -227,6 +227,7 @@ ol.steps li b{color:var(--fg)}
 .badge{font-size:.66rem;font-weight:700;letter-spacing:.04em;border-radius:5px;padding:1px 7px;white-space:nowrap}
 .badge.lrs{background:color-mix(in srgb,var(--verde) 17%,transparent);color:var(--verde)}
 .badge.isp{background:color-mix(in srgb,var(--marino) 15%,transparent);color:var(--marino)}
+.badge.isx{background:color-mix(in srgb,var(--ambar) 17%,transparent);color:var(--ambar)}
 .badge.gen{background:color-mix(in srgb,var(--fg-3) 15%,transparent);color:var(--fg-2)}
 .badge.no{background:color-mix(in srgb,var(--rojo) 14%,transparent);color:var(--rojo)}
 .badge.pipe{background:color-mix(in srgb,var(--inv) 16%,transparent);color:var(--inv)}
@@ -570,6 +571,7 @@ fieldset.blk{box-shadow:var(--sh)}
           <input type="radio" name="ext" id="ext-3" value="E3"><label for="ext-3">E3<small>Extensa</small></label>
         </div></div>
         <div class="q" id="q-sev"><span class="ql">Actividad</span><div class="seg cu">
+          <input type="radio" name="sev" id="sev-r" value="remision"><label for="sev-r">Remisión<small>seguimiento y desescalada</small></label>
           <input type="radio" name="sev" id="sev-l" value="leve"><label for="sev-l">Leve<small>Mayo 3–5</small></label>
           <input type="radio" name="sev" id="sev-m" value="moderada"><label for="sev-m">Moderada<small>Mayo 6–10</small></label>
           <input type="radio" name="sev" id="sev-g" value="grave"><label for="sev-g">Grave ambulatoria<small>Mayo 11–12</small></label>
@@ -624,7 +626,7 @@ fieldset.blk{box-shadow:var(--sh)}
           <input type="radio" name="pa" id="pa-a" value="absceso"><label for="pa-a">Absceso perianal</label>
         </div></div>
         <div class="q"><span class="ql">Actividad luminal</span><div class="seg ec">
-          <input type="radio" name="act" id="act-r" value="remision"><label for="act-r">Remisión<small>p. ej. posquirúrgico</small></label>
+          <input type="radio" name="act" id="act-r" value="remision"><label for="act-r">Remisión<small>seguimiento o posquirúrgico</small></label>
           <input type="radio" name="act" id="act-l" value="leve"><label for="act-l">Leve<small>HBI 5–7 · CDAI 150–219</small></label>
           <input type="radio" name="act" id="act-m" value="moderada"><label for="act-m">Moderada<small>HBI 8–16 · CDAI 220–450</small></label>
           <input type="radio" name="act" id="act-g" value="grave"><label for="act-g">Grave<small>HBI &gt;16 · CDAI &gt;450 / hospitalizado</small></label>
@@ -658,6 +660,10 @@ fieldset.blk{box-shadow:var(--sh)}
           <input type="radio" name="tnff" id="tf-i" value="inmuno"><label for="tf-i">Secundaria inmunogénica<small>nivel bajo + anticuerpos</small></label>
           <input type="radio" name="tnff" id="tf-f" value="farmaco"><label for="tf-f">Secundaria con nivel adecuado</label>
           <input type="radio" name="tnff" id="tf-x" value="intol"><label for="tf-x">Intolerancia</label>
+        </div></div>
+        <div class="q" id="q-tnfw"><span class="ql">¿Qué anti-TNF falló? <small>(opcional; cambia el orden)</small></span><div class="seg cu">
+          <input type="radio" name="tnfw" id="tw-s" value="sc"><label for="tw-s">Adalimumab o golimumab</label>
+          <input type="radio" name="tnfw" id="tw-i" value="ifx"><label for="tw-i">Infliximab</label>
         </div></div>
       </fieldset>
 
@@ -1006,15 +1012,15 @@ fieldset.blk{box-shadow:var(--sh)}
 <section class="vista" id="v-pipeline">
   <p class="eyebrow">Horizonte · no es estándar de manejo</p>
   <h2 class="sec">En investigación</h2>
-  <p class="lead">Moléculas sin aprobación FDA/EMA para EII a octubre de 2026. Se muestran por fase y con el estado regulatorio conocido. En el paciente refractario, la conducta práctica es la derivación a ensayo clínico.</p>
+  <p class="lead">Moléculas sin aprobación FDA/EMA para EII a diciembre de 2026. Se muestran por fase y con el estado regulatorio conocido. En el paciente refractario, la conducta práctica es la derivación a ensayo clínico.</p>
   <div class="cards" id="pcards"></div>
 </section>
 
 <!-- ================= GUÍAS ================= -->
 <section class="vista" id="v-guias">
-  <p class="eyebrow">ECCO · ACG · AGA · Chile</p>
+  <p class="eyebrow">ECCO · ACG · AGA · Chile · PANCCO</p>
   <h2 class="sec">Dónde coinciden y dónde no</h2>
-  <p class="lead">Las cuatro fuentes se ponderan igual. Cuando discrepan, se muestran las posturas antes de concluir.</p>
+  <p class="lead">ECCO, ACG, AGA y la guía chilena se ponderan igual; PANCCO y BSG se citan como complemento. Cuando discrepan, se muestran las posturas antes de concluir.</p>
   <div id="gcmp"></div>
   <h3 style="font-size:1.25rem;margin:28px 0 4px">Qué cambió respecto de las versiones previas</h3>
   <div class="tl" id="gtl"></div>
@@ -1024,11 +1030,16 @@ fieldset.blk{box-shadow:var(--sh)}
 <section class="vista" id="v-fuentes">
   <p class="eyebrow">Referencias</p>
   <h2 class="sec">Fuentes</h2>
+  <details class="more"><summary>Cambios de esta herramienta <small>diciembre 2026</small></summary><div class="box"><ul class="why">
+    <li class="n"><b>28 dic 2026.</b> CU: vedolizumab sube tras falla a adalimumab o golimumab (EFFICACI). EC perianal: guselkumab (FUZION) y ustekinumab (GETAID) pasan a alternativa; mirikizumab baja por falta de datos. Colitis aguda grave: dosis de tofacitinib e infliximab ajustadas a los ensayos. Embarazo según el consenso global 2025.</li>
+    <li class="n"><b>28 dic 2026.</b> Nuevo escenario de remisión en CU y EC. Situación en Chile por enfermedad. En investigación y guías al día, con PANCCO 2026.</li>
+    <li class="n"><b>2 nov 2026.</b> Predictores en colitis aguda grave. <b>21 oct 2026.</b> Metas STRIDE-III.</li>
+  </ul></div></details>
   <ol class="refs" id="refs"></ol>
-  <p class="note">Situación en Chile según datos abiertos FONASA/LRS (mayo de 2026), Protocolos LRS 2024 y registro ISP, tomada del Repositorio EII 2026. Certolizumab, risankizumab y ozanimod se revisaron en los folletos del ISP en diciembre de 2026. La disponibilidad comercial y las presentaciones cambian: confirmar con farmacia antes de prescribir. Las presentaciones listadas son las más habituales a nivel internacional.</p>
+  <p class="note">Situación en Chile según datos abiertos FONASA/LRS (mayo de 2026), Protocolos LRS 2024 y registro ISP, tomada del Repositorio EII 2026. Certolizumab, risankizumab, ozanimod y guselkumab se revisaron en sus folletos chilenos en diciembre de 2026; la situación se muestra por enfermedad («ISP · otra indicación» = con registro, pero el folleto revisado no incluye esa enfermedad). La página oficial de la Ley Ricarte Soto mantiene infliximab o adalimumab en EC. La disponibilidad comercial y las presentaciones cambian: confirmar con farmacia antes de prescribir. Las presentaciones listadas son las más habituales a nivel internacional.</p>
 </section>
 
-<footer class="foot">Herramienta diseñada y desarrollada por el Dr. Moisés Oropeza Hernández · Residente de Gastroenterología, UANDES · Clínica Dávila / Clínica Universidad de los Andes · Versión octubre 2026. Material de apoyo docente; la decisión final corresponde al equipo tratante.</footer>
+<footer class="foot">Herramienta diseñada y desarrollada por el Dr. Moisés Oropeza Hernández · Residente de Gastroenterología, UANDES · Clínica Dávila / Clínica Universidad de los Andes · Versión diciembre 2026. Material de apoyo docente; la decisión final corresponde al equipo tratante.</footer>
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -1041,8 +1052,11 @@ fieldset.blk{box-shadow:var(--sh)}
 "use strict";
 /* ============ CLASES ============ */
 const CLS={asa:"Aminosalicilato",cort:"Corticoide",imm:"Inmunomodulador",cni:"Inhibidor de calcineurina",tnf:"Anti-TNF",int:"Anti-integrina α4β7",p40:"Anti-IL-12/23 (p40)",p19:"Anti-IL-23 (p19)",jak:"Inhibidor JAK",s1p:"Modulador S1P",abx:"Antibiótico",prob:"Probiótico",pipe:"En investigación"};
-const CHILE={lrs:["LRS","lrs","Financiado por Ley Ricarte Soto si cumple criterios del protocolo"],isp:["ISP","isp","Registro sanitario en Chile, sin cobertura LRS"],gen:["Disponible","gen","Genérico o de uso habitual en Chile"],no:["No disponible en Chile","no","Sin registro sanitario en Chile para EII"],pipe:["Investigacional","pipe","Sin aprobación FDA/EMA para EII"]};
-const CHILE_ORDER={lrs:0,gen:1,isp:1,no:2,pipe:3};
+const CHILE={lrs:["LRS","lrs","Financiado por Ley Ricarte Soto si cumple criterios del protocolo"],isp:["ISP","isp","Registro sanitario en Chile, sin cobertura LRS"],isx:["ISP · otra indicación","isx","Con registro sanitario en Chile, pero el folleto revisado no incluye esta enfermedad: sería uso fuera de folleto"],gen:["Disponible","gen","Genérico o de uso habitual en Chile"],no:["No disponible en Chile","no","Sin registro sanitario en Chile para EII"],pipe:["Investigacional","pipe","Sin aprobación FDA/EMA para EII"]};
+const CHILE_ORDER={lrs:0,gen:1,isp:1,isx:1.5,no:2,pipe:3};
+/* Excepciones por enfermedad: hay registro ISP, pero el folleto revisado no incluye esa indicación (dic 2026) */
+const CHZ={rzb:{cu:"isx"},oza:{cu:"isx"}};
+function chOf(id,dz){const d=D[id],z=dz||(d.cu&&!d.ec?"cu":d.ec&&!d.cu?"ec":null);return (z&&CHZ[id]&&CHZ[id][z])||d.chile}
 
 /* ============ CHECKLIST PREVIO AL INICIO ============ */
 /* o = obligatorio; r = recomendado; f = si hay factores de riesgo */
@@ -1197,8 +1211,8 @@ ifx:{n:"Infliximab EV",cl:"tnf",via:"EV",chile:"lrs",chileTx:"LRS: EC adulto gra
  kin:{cu:{on:[0.3,2],ev:8,ext:14},ec:{on:[1,2],ev:10,ext:14}},kinTx:"Días a 2 semanas",
  tdm:"Reactivo ante pérdida de respuesta (todas las guías); proactivo sin recomendación general (ECCO 2026 PP7). Medir antes de la 4ª dosis (sem 14). Orientativos: sem 2 ≥20–25; sem 6 ≥15; mantención ≥5 µg/mL (≥7–10 para cicatrización); fístula perianal ≥10–12,7. CU grave: valle día 3 ≤57,9 µg/mL predice falla (PREDICT-UC).",
  ae:[["e","Reacción infusional leve (rubor, prurito): bajar velocidad, antihistamínico"],["v","Lesiones psoriasiformes o eccema palmoplantar (psoriasis paradojal ~5 %): tópicos; si extensa, cambiar de clase"],["v","ANA/anti-DNA positivos sin clínica: no requiere suspender"],["s","Lupus inducido, reacción infusional grave/anafilaxia, infección grave, TBC, desmielinización, ICC"],["s","Linfoma hepatoesplénico T (hombre joven en combinación con tiopurina)"]],
- preg:"Compatible; puede continuarse todo el embarazo. Vacunas vivas del lactante (rotavirus, BCG) diferidas hasta los 6 meses si hubo exposición en el 3er trimestre.",lact:"Compatible.",
- trials:"ACCENT I–II, ACT 1–2, SONIC, UC SUCCESS, CYSIF, CONSTRUCT, PREVENT (posquirúrgico).",chk:["tbc_o","icc","piel"].concat(CK_BIO)},
+ preg:"Compatible; puede continuarse todo el embarazo. Lactante expuesto: rotavirus en fecha (consenso global 2025); diferir la BCG hasta los 6 meses si hubo exposición en el 3er trimestre. En Chile la BCG se pone al nacer: avisar a neonatología.",lact:"Compatible.",
+ trials:"ACCENT I–II, ACT 1–2, SONIC, UC SUCCESS, CYSIF, CONSTRUCT, PREDICT-UC (10 no superior a 5 mg/kg en colitis aguda grave), PROFILE (inicio precoz en EC), PREVENT (posquirúrgico).",chk:["tbc_o","icc","piel"].concat(CK_BIO)},
 ifx_sc:{n:"Infliximab SC",cl:"tnf",via:"SC",chile:"lrs",chileTx:"LRS solo en EC: cambio desde IFX EV en remisión (5–10 mg/kg c/6–8 sem, calprotectina <200). Excluye perianal y CU",
  cu:{ind:"Tras inducción EV",mant:"120 mg SC c/2 semanas desde semana 10",int:"240 mg c/2 semanas"},ec:{ind:"Tras inducción EV",mant:"120 mg SC c/2 semanas",int:"240 mg c/2 semanas; volver a EV si no mantiene remisión"},
  pres:["Pluma o jeringa prellenada 120 mg"],calc:()=>"120 mg SC c/2 semanas, sin premedicación (dosis fija independiente del peso).",
@@ -1229,41 +1243,41 @@ vdz:{n:"Vedolizumab",cl:"int",via:"EV / SC",chile:"isp",
  kin:{cu:{on:[4,10],ev:10,ext:14},ec:{on:[6,14],ev:14,ext:null}},kinTx:"Lento: 6–10 semanas en CU, hasta 14 en EC",
  tdm:"No recomendado de rutina (ACG 2025). Orientativo: semana 6 >28 µg/mL; mantención >12–15 µg/mL.",
  ae:[["e","Nasofaringitis, cefalea, artralgias"],["v","Aparición o empeoramiento de artritis (no cubre MEI)"],["s","Sin señal de leucoencefalopatía multifocal progresiva; infección entérica grave"]],
- preg:"Compatible (PIANO, datos crecientes).",lact:"Compatible.",trials:"GEMINI 1–3, VISIBLE 1–2 (SC), VARSITY (superior a ADA en CU), REPREVIO (posquirúrgico), EARNEST (reservoritis).",chk:["tbc_f"].concat(CK_BIO)},
+ preg:"Compatible (PIANO, datos crecientes).",lact:"Compatible.",trials:"GEMINI 1–3, VISIBLE 1–2 (SC), VARSITY (superior a ADA en CU), EFFICACI (superior a infliximab en CU tras falla a adalimumab o golimumab), VERDICT (metas en CU), REPREVIO (posquirúrgico), EARNEST (reservoritis).",chk:["tbc_f"].concat(CK_BIO)},
 ust:{n:"Ustekinumab",cl:"p40",via:"EV → SC",chile:"isp",chileTx:"Registro ISP sin LRS; biosimilares en expansión",
  cu:{ind:"~6 mg/kg EV dosis única (260/390/520 mg)",mant:"90 mg SC c/8 semanas (o c/12)",int:"90 mg c/4 semanas o reinducción EV"},ec:{ind:"~6 mg/kg EV dosis única",mant:"90 mg SC c/8 semanas",int:"90 mg c/4 semanas; dosis SC extra en sem 8 si respuesta parcial"},
  pres:["Vial 130 mg/26 mL EV","Jeringa 45 mg y 90 mg SC"],calc:w=>{if(!w)return"≤55 kg 260 mg · 55–85 kg 390 mg · >85 kg 520 mg.";const d=w<=55?260:(w<=85?390:520);return `${d} mg EV (${d/130} viales de 130 mg) → 90 mg SC sem 8 y luego c/8 semanas.`},
  kin:{cu:{on:[2,8],ev:8,ext:16},ec:{on:[3,8],ev:8,ext:16}},kinTx:"3–8 semanas",tdm:"No recomendado de rutina. Orientativo mantención >1–4,5 µg/mL.",
  ae:[["e","Nasofaringitis, reacción local, cefalea"],["v","Infecciones respiratorias"],["s","Sin señal cardiovascular ni oncológica consistente"]],
- preg:"Compatible (datos tranquilizadores).",lact:"Compatible.",trials:"UNITI, IM-UNITI, UNIFI, SEAVUE, SEQUENCE (inferior a risankizumab post anti-TNF), STARDUST.",chk:["tbc_f"].concat(CK_BIO)},
+ preg:"Compatible (datos tranquilizadores).",lact:"Compatible.",trials:"UNITI, IM-UNITI, UNIFI, SEAVUE, SEQUENCE (inferior a risankizumab post anti-TNF), STARDUST, ECA de GETAID 2026 (EC perianal, n = 32).",chk:["tbc_f"].concat(CK_BIO)},
 rzb:{n:"Risankizumab",cl:"p19",via:"EV → SC",chile:"isp",chileTx:"Registro ISP B-3016 y B-3017 sin LRS; el folleto de 2024 indica solo EC. Indicación en CU sin confirmar (dic 2026)",
  cu:{ind:"1.200 mg EV semanas 0, 4 y 8",mant:"180 o 360 mg SC c/8 semanas",int:"360 mg"},ec:{ind:"600 mg EV semanas 0, 4 y 8",mant:"180 o 360 mg SC c/8 semanas (cartucho con inyector)",int:"360 mg; preferir alta dosis si carga inflamatoria alta o falla previa a anti-TNF"},
  pres:["Vial 600 mg/10 mL EV","Cartucho con inyector corporal 180 mg y 360 mg SC"],calc:()=>"EC 600 mg EV sem 0-4-8 → 360 mg SC sem 12 y c/8 semanas. CU 1.200 mg EV (2 viales).",
  kin:{cu:{on:[2,4],ev:12,ext:null},ec:{on:[2,4],ev:12,ext:null}},kinTx:"2–4 semanas",tdm:"Sin rol establecido.",
  ae:[["e","Infección respiratoria alta, cefalea, artralgia"],["v","Transaminasas en inducción de EC (hepatotoxicidad descrita): perfil hepático hasta sem 12"],["s","Daño hepático inducido por fármaco"]],
- preg:"Datos limitados; continuar si ya en uso, decisión individual.",lact:"Probablemente compatible.",trials:"ADVANCE, MOTIVATE, FORTIFY (EC), INSPIRE, COMMAND (CU), SEQUENCE.",chk:["tbc_f","hep12"].concat(CK_BIO)},
-miri:{n:"Mirikizumab",cl:"p19",via:"EV → SC",chile:"no",
+ preg:"Consenso global 2025: mantener si ya está en uso; datos directos limitados.",lact:"Compatible (consenso global 2025); datos directos limitados.",trials:"ADVANCE, MOTIVATE, FORTIFY (EC), INSPIRE, COMMAND (CU), SEQUENCE.",chk:["tbc_f","hep12"].concat(CK_BIO)},
+miri:{n:"Mirikizumab",cl:"p19",via:"EV → SC",chile:"no",chileTx:"No apareció registro ISP en la búsqueda de dic 2026; confirmar antes de asumir que no está",
  cu:{ind:"300 mg EV semanas 0, 4 y 8",mant:"200 mg SC c/4 semanas",int:"Inducción extendida: 3 dosis EV más (sem 12, 16, 20)"},ec:{ind:"900 mg EV semanas 0, 4 y 8",mant:"300 mg SC c/4 semanas",int:"—"},
  pres:["Vial 300 mg/15 mL EV","Pluma 100 mg y 200 mg SC"],calc:()=>"CU 300 mg EV sem 0-4-8 → 200 mg SC (2 plumas de 100 mg) c/4 semanas.",
  kin:{cu:{on:[2,4],ev:12,ext:24},ec:{on:[2,4],ev:12,ext:null}},kinTx:"2–4 semanas; buen efecto en urgencia defecatoria",tdm:"Sin rol establecido.",
- ae:[["e","Reacción local, artralgia, cefalea"],["v","Transaminasas: perfil hepático durante 24 semanas"],["s","Daño hepático"]],preg:"Datos limitados.",lact:"Sin datos.",trials:"LUCENT 1–3 (CU), VIVID-1 (EC).",chk:["tbc_f","hep24"].concat(CK_BIO)},
-gus:{n:"Guselkumab",cl:"p19",via:"EV o SC",chile:"isp",chileTx:"Registro ISP sin LRS; confirmar indicación EII vigente",
- cu:{ind:"200 mg EV semanas 0, 4 y 8",mant:"100 mg SC c/8 sem o 200 mg SC c/4 sem",int:"200 mg c/4 semanas"},ec:{ind:"200 mg EV o 400 mg SC semanas 0, 4 y 8",mant:"100 mg SC c/8 sem o 200 mg SC c/4 sem",int:"200 mg c/4 semanas"},
- pres:["Vial 200 mg/20 mL EV","Pluma o jeringa 100 mg y 200 mg SC"],calc:()=>"200 mg EV sem 0-4-8 → 100 mg SC c/8 semanas desde la sem 16, o 200 mg c/4 desde la sem 12.",
+ ae:[["e","Reacción local, artralgia, cefalea"],["v","Transaminasas: perfil hepático durante 24 semanas"],["s","Daño hepático"]],preg:"Consenso global 2025: mantener si ya está en uso; datos directos limitados.",lact:"Compatible (consenso global 2025); datos directos limitados.",trials:"LUCENT 1–3 (CU), VIVID-1 (EC).",chk:["tbc_f","hep24"].concat(CK_BIO)},
+gus:{n:"Guselkumab",cl:"p19",via:"EV o SC",chile:"isp",chileTx:"Registro ISP B-2765 sin LRS. El folleto chileno (dic 2025) incluye CU y EC, con inducción EV o SC",
+ cu:{ind:"200 mg EV o 400 mg SC semanas 0, 4 y 8",mant:"100 mg SC c/8 sem o 200 mg SC c/4 sem",int:"200 mg c/4 semanas"},ec:{ind:"200 mg EV o 400 mg SC semanas 0, 4 y 8",mant:"100 mg SC c/8 sem o 200 mg SC c/4 sem",int:"200 mg c/4 semanas"},
+ pres:["Vial 200 mg/20 mL EV","Pluma o jeringa 100 mg y 200 mg SC"],calc:()=>"200 mg EV (o 400 mg SC = 2 × 200 mg) sem 0-4-8 → 100 mg SC c/8 semanas desde la sem 16, o 200 mg c/4 desde la sem 12.",
  kin:{cu:{on:[2,4],ev:12,ext:null},ec:{on:[2,4],ev:12,ext:null}},kinTx:"2–4 semanas",tdm:"Sin rol establecido.",
- ae:[["e","Infección respiratoria alta, cefalea, reacción local"],["v","Transaminasas (poco frecuente)"],["s","Sin señal cardiovascular"]],preg:"Datos limitados.",lact:"Probablemente compatible.",trials:"QUASAR (CU), GALAXI 2–3 y GRAVITI (EC), ASTRO (inducción SC en CU).",chk:["tbc_f"].concat(CK_BIO)},
+ ae:[["e","Infección respiratoria alta, cefalea, reacción local"],["v","Transaminasas (poco frecuente)"],["s","Sin señal cardiovascular"]],preg:"Consenso global 2025: mantener si ya está en uso; datos directos limitados. El folleto chileno prefiere evitarlo como precaución.",lact:"Compatible (consenso global 2025); datos directos limitados.",trials:"QUASAR (CU), GALAXI 2–3 y GRAVITI (EC), ASTRO (inducción SC en CU), FUZION (EC perianal; presentado en congresos).",chk:["tbc_f"].concat(CK_BIO)},
 tofa:{n:"Tofacitinib",cl:"jak",via:"Oral",chile:"isp",
- cu:{ind:"10 mg c/12 h × 8 semanas (extensible a 16)",mant:"5 mg c/12 h (10 mg si pierde respuesta)",int:"Colitis aguda grave: 10 mg c/8 h (TACOS, fuera de ficha)"},ec:null,
+ cu:{ind:"10 mg c/12 h × 8 semanas (extensible a 16)",mant:"5 mg c/12 h (10 mg si pierde respuesta)",int:"Colitis aguda grave (fuera de ficha): 10 mg c/12 h. TACOS usó 10 mg c/8 h; un ECA piloto de 2026 no mostró ventaja de 30 sobre 20 mg/d"},ec:null,
  pres:["Comprimidos 5 mg y 10 mg","Liberación prolongada 11 mg y 22 mg"],calc:()=>"10 mg c/12 h × 8 semanas → 5 mg c/12 h. TFG <30 o hepatopatía moderada: reducir a la mitad.",
  kin:{cu:{on:[0.3,1],ev:8,ext:16}},kinTx:"Días (≈3 días para mejoría sintomática)",tdm:"No aplica.",
  ae:[["e","Alza de LDL y HDL, alza de CK, leve linfopenia"],["v","Herpes zóster (dosis-dependiente), acné, cefalea"],["v","Linfocitos 500–750/µL: reducir dosis"],["s","Linfocitos <500, neutrófilos <1.000/µL, Hb <8; TEV; MACE; infección grave"]],
- preg:"Evitar: suspender ≥4 semanas antes de concebir; usar solo si no hay alternativa.",lact:"Evitar (si se usa, espaciar >8 h de la toma).",trials:"OCTAVE 1–2, Sustain, Open; RIVETING (desescalada); TACOS (colitis aguda grave); ORAL Surveillance (seguridad).",chk:["tbc_o","jak_lab","lip","hep","crea","cv","rzv_o","anticon","piel"].concat(CK_BIO)},
-upa:{n:"Upadacitinib",cl:"jak",via:"Oral",chile:"isp",
+ preg:"Evitar: suspender ≥4 semanas antes de concebir; usar solo si no hay alternativa.",lact:"Evitar (si se usa, espaciar >8 h de la toma).",trials:"OCTAVE 1–2, Sustain, Open; RIVETING (desescalada); TACOS y ECA 2026 de 20 vs 30 mg/d (colitis aguda grave, con corticoide EV); ORAL Surveillance (seguridad).",chk:["tbc_o","jak_lab","lip","hep","crea","cv","rzv_o","anticon","piel"].concat(CK_BIO)},
+upa:{n:"Upadacitinib",cl:"jak",via:"Oral",chile:"isp",chileTx:"Registro ISP F-25516 (15 mg), F-26556 (30 mg) y F-27092 (45 mg), sin LRS para EII. CU y EC figuran entre las indicaciones en farmacia chilena (dic 2026); confirmar en el folleto vigente",
  cu:{ind:"45 mg/d × 8 semanas (extensible 8 más)",mant:"15 o 30 mg/d (≥65 años: 15 mg)",int:"30 mg/d; reinducción 45 mg en pérdida de respuesta"},ec:{ind:"45 mg/d × 12 semanas",mant:"15 o 30 mg/d",int:"30 mg/d"},
  pres:["Comprimidos LP 15 mg, 30 mg y 45 mg"],calc:()=>"45 mg/d (1 comprimido) × 8 semanas en CU (12 en EC) → 15 o 30 mg/d.",
  kin:{cu:{on:[0.15,0.5],ev:8,ext:16},ec:{on:[0.3,1],ev:12,ext:null}},kinTx:"1–4 días",tdm:"No aplica.",
  ae:[["e","Acné, alza de CK, alza de LDL/HDL"],["v","Herpes zóster, neutropenia leve, cefalea"],["s","Linfocitos <500, neutrófilos <1.000/µL, Hb <8; TEV; MACE; perforación intestinal; infección grave"]],
- preg:"Evitar: suspender ≥4 semanas antes de concebir.",lact:"Evitar.",trials:"U-ACHIEVE, U-ACCOMPLISH (CU); U-EXCEL, U-EXCEED, U-ENDURE (EC); series en colitis aguda grave.",chk:["tbc_o","jak_lab","lip","hep","crea","cv","rzv_o","anticon","piel"].concat(CK_BIO)},
+ preg:"Evitar: suspender ≥4 semanas antes de concebir.",lact:"Evitar.",trials:"U-ACHIEVE, U-ACCOMPLISH (CU); U-EXCEL, U-EXCEED, U-ENDURE (EC); cohortes en colitis aguda grave.",chk:["tbc_o","jak_lab","lip","hep","crea","cv","rzv_o","anticon","piel"].concat(CK_BIO)},
 fil:{n:"Filgotinib",cl:"jak",via:"Oral",chile:"no",chileTx:"Aprobado por EMA en CU; sin aprobación FDA ni registro en Chile",
  cu:{ind:"200 mg/d × 10 semanas (extensible 12 más)",mant:"200 mg/d",int:"—"},ec:null,
  pres:["Comprimidos 100 mg y 200 mg"],calc:()=>"200 mg/d; 100 mg si TFG 15–60 o ≥75 años.",
@@ -1275,7 +1289,7 @@ oza:{n:"Ozanimod",cl:"s1p",via:"Oral",chile:"isp",chileTx:"Registro ISP F-26279 
  kin:{cu:{on:[2,5],ev:10,ext:null}},kinTx:"2–5 semanas (titulación de 1 semana)",tdm:"No aplica.",
  ae:[["e","Linfopenia (200–800/µL): efecto farmacológico esperado"],["e","Alza leve de transaminasas"],["v","Bradicardia en primera dosis, HTA, cefalea"],["v","Edema macular: control oftalmológico ante síntomas visuales"],["s","Linfocitos <200/µL (suspender temporalmente), BAV avanzado, edema macular, infección grave, LMP"]],
  preg:"Contraindicado: suspender 3 meses antes de concebir.",lact:"Evitar.",trials:"True North; YELLOWSTONE (EC, negativo).",chk:["ecg","bradimed","s1p_lab","ojo","vzv","anticon","tbc_f"].concat(CK_BIO.filter(k=>k!=="vzv"))},
-etr:{n:"Etrasimod",cl:"s1p",via:"Oral",chile:"no",
+etr:{n:"Etrasimod",cl:"s1p",via:"Oral",chile:"no",chileTx:"No apareció registro ISP en la búsqueda de dic 2026; confirmar antes de asumir que no está",
  cu:{ind:"2 mg/d sin titulación",mant:"2 mg/d",int:"—"},ec:null,
  pres:["Comprimidos 2 mg"],calc:()=>"2 mg/d desde el día 1.",
  kin:{cu:{on:[2,4],ev:12,ext:null}},kinTx:"2–4 semanas; útil en proctitis aislada",tdm:"No aplica.",
@@ -1377,23 +1391,23 @@ prob:[["Vivomixx / Visbiome (formulación De Simone; Chile por confirmar)",0]]
 function brandTx(id){const b=BRAND[id];return b?b.map(x=>x[0]).join(" · "):""}
 const PIPE=[
  {n:"Tulisokibart",mech:"Anti-TL1A (MK-7240)",moa:"Bloquea TL1A, que vía DR3 amplifica Th1/Th17 y activa fibroblastos: blanco inflamatorio y antifibrótico; con prueba genética de respuesta",dz:"CU · EC",fase:"f3",faseTx:"Fase 3",
-  res:"ATLAS-UC estudio 2 (solo inducción, jun 2026): cumplió remisión clínica sem 12 y secundarios clave; cifras aún no publicadas. Fase 2 ARTEMIS-UC: remisión 26 % vs 1 % (NEJM 2024).",
-  sig:"ATLAS-UC con mantención en curso; ARES-CD (fase 3) en curso. Potencial antifibrótico en EC estenosante.",prac:"Aún no",ref:"Sands BE et al. NEJM 2024;391:1119-29. MSD, comunicado 22-06-2026."},
+  res:"ATLAS-UC estudio 1 (dic 2026): remisión clínica sem 12 24,9 % (dosis alta) vs 8,1 %; sem 52 22,2–24,1 % vs 7,5 %. Estudio 2 (solo inducción): 24,4 % y 23,7 % vs 9 %. Fase 2 ARTEMIS-UC: 26 % vs 1 % (NEJM 2024).",
+  sig:"Primer anti-TL1A con fase 3 positiva en inducción y mantención en CU. Resultados de comunicado, sin publicación completa. ARES-CD (fase 3) en curso. Potencial antifibrótico en EC estenosante.",prac:"Aún no",ref:"Sands BE et al. NEJM 2024;391:1119-29. MSD, comunicados 22-06-2026 y 15-12-2026."},
  {n:"Duvakitug",mech:"Anti-TL1A (TEV-48574 / SAR447189)",moa:"Bloquea TL1A, que vía DR3 amplifica Th1/Th17 y activa fibroblastos: blanco inflamatorio y antifibrótico",dz:"CU · EC",fase:"f3",faseTx:"Fase 3",
-  res:"RELIEVE UCCD (fase 2b, sem 14): CU remisión 48 % (900 mg) vs 20 %; EC respuesta endoscópica 48 % vs 13 %.",
-  sig:"Programa de fase 3 en CU y EC (Sanofi/Teva) en curso.",prac:"Aún no",ref:"HCPLive, presentación fase 2b."},
+  res:"RELIEVE UCCD (fase 2b, sem 14): CU remisión 36 % (450 mg) y 48 % (900 mg) vs 20 %; EC respuesta endoscópica 26 % y 48 % vs 13 %.",
+  sig:"Programa de fase 3 en CU y EC (Sanofi/Teva) en curso.",prac:"Aún no",ref:"Reinisch W et al. (CU) y Jairath V et al. (EC). Lancet Gastroenterol Hepatol 2026;11:775-85 y 786-96."},
  {n:"Afimkibart",mech:"Anti-TL1A (RVT-3101 / RO7790121)",moa:"Bloquea TL1A, que vía DR3 amplifica Th1/Th17 y activa fibroblastos: blanco inflamatorio y antifibrótico; con prueba genética de respuesta",dz:"CU · EC",fase:"f3",faseTx:"Fase 3",
   res:"TUSCANY-2 (fase 2b) positiva en CU, mayor efecto en portadores del biomarcador.",
   sig:"Fase 3 en CU (NCT06589986, NCT06588855) y EC (NCT06819878, NCT06819891) reclutando.",prac:"Aún no",ref:"TUSCANY-2, Lancet Gastroenterol Hepatol; ClinicalTrials.gov."},
- {n:"Obefazimod",mech:"Potenciador de miR-124 (ABX464), oral",moa:"Oral: se une al complejo CBC del ARN y aumenta miR-124 en células inmunes → baja IL-6, IL-17 y TNF y frena Th17",dz:"CU",fase:"nda",faseTx:"Fase 3 completa · NDA planificada",
+ {n:"Obefazimod",mech:"Potenciador de miR-124 (ABX464), oral",moa:"Oral: se une al complejo CBC del ARN y aumenta miR-124 en células inmunes → baja IL-6, IL-17 y TNF y frena Th17",dz:"CU",fase:"nda",faseTx:"Fase 3 completa · solicitud en FDA",
   res:"ABTECT mantención (sem 44): remisión 50,8 % (25 mg) y 51,3 % (50 mg) vs 10,4 % placebo. Inducción ABTECT-1/2 positiva (2025).",
-  sig:"Pre-NDA favorable con FDA (jul 2026); solicitud prevista antes de fin de 2026. Cefalea frecuente; CPNM 4 casos con 50 mg.",prac:"Aún no",ref:"Abivax, comunicados 01-06-2026 y 30-07-2026."},
+  sig:"Solicitud de registro (NDA) ingresada a la FDA el 23-12-2026; falta que la acepten a trámite. Cefalea frecuente; CPNM 4 casos con 50 mg.",prac:"Aún no",ref:"Abivax, comunicados 01-06-2026, 30-07-2026 y 23-12-2026."},
  {n:"Icotrokinra",mech:"Péptido oral antagonista del receptor de IL-23",moa:"Péptido oral que bloquea el receptor de IL-23 (eje Th17), como los anti-p19 pero por boca",dz:"CU · EC",fase:"f3",faseTx:"Fase 3 (CU) · 2b/3 (EC)",
-  res:"ANTHEM-UC (fase 2b, sem 28, 400 mg): remisión 31,7 % vs 9,5 %; mejoría endoscópica 38,1 % vs 11,1 %.",
-  sig:"ICONIC-UC (fase 3) e ICONIC-CD (fase 2b/3) iniciados. Primer bloqueo IL-23 oral.",prac:"Aún no",ref:"J&J, comunicado 27-10-2025."},
- {n:"Combinación de terapias avanzadas",moa:"Bloqueo simultáneo de dos vías no redundantes (p. ej. IL-23 + TNF) para superar el techo de la monoterapia",mech:"Guselkumab + golimumab (VEGA, DUET-UC/CD); combinaciones con anti-TL1A",dz:"CU · EC",fase:"f2",faseTx:"Fase 2",
-  res:"VEGA (fase 2a, CU): combinación superior a cada monoterapia en remisión clínica sem 12. Terapia dual dirigida en vida real: series observacionales.",
-  sig:"ECCO 2026 PP9: evidencia insuficiente para recomendar terapia avanzada combinada en CU. Uso actual: refractariedad multimecanismo o MEI no controlada, en centro experto.",prac:"Aún no",ref:"Feagan BG et al. Lancet Gastroenterol Hepatol 2023 (VEGA); ECCO 2026."}
+  res:"ANTHEM-UC (fase 2b, 400 mg): sem 12, remisión 30 % vs 11 % y mejoría endoscópica 37 % vs 14 %; sem 28, remisión 31,7 % vs 9,5 %.",
+  sig:"ICONIC-UC (fase 3) e ICONIC-CD (fase 2b/3) iniciados. Primer bloqueo IL-23 oral.",prac:"Aún no",ref:"Abreu MT et al. N Engl J Med 2026;395:1495-504; J&J, comunicado 27-10-2025 (sem 28)."},
+ {n:"Combinación de terapias avanzadas",moa:"Bloqueo simultáneo de dos vías no redundantes (p. ej. IL-23 + TNF) para superar el techo de la monoterapia",mech:"Guselkumab + golimumab (VEGA; JNJ-4804 en DUET-UC/CD); combinaciones con anti-TL1A",dz:"CU · EC",fase:"f2",faseTx:"Fase 2",
+  res:"DUET-UC (n = 572) y DUET-CD (n = 693), sem 48, dosis alta: remisión clínica +28,4 y +25,7 puntos sobre golimumab; sobre guselkumab la diferencia no fue significativa (+6,3 y +8,5). VEGA (fase 2a, CU): más remisión clínica sem 12 que cada monoterapia. Terapia dual dirigida en vida real: series observacionales.",
+  sig:"ECCO 2026 PP9: evidencia insuficiente para recomendar terapia avanzada combinada en CU. Uso actual: refractariedad multimecanismo o MEI no controlada, en centro experto.",prac:"Aún no",ref:"Feagan BG et al. Lancet Gastroenterol Hepatol 2023 (VEGA); DUET resumidos en J Crohns Colitis 2026 (jjag170); ECCO 2026."}
 ];
 
 /* ============ GUÍAS: COMPARACIÓN ============ */
@@ -1404,7 +1418,8 @@ const GCMP={
   ["ACG EC 2025","Upadacitinib tras exposición a anti-TNF (R23)."],
   ["AGA CU 2024","Upadacitinib en grupo de mayor eficacia en naïve; tofacitinib y upadacitinib de mayor eficacia tras anti-TNF."],
   ["AGA EC 2025","Upadacitinib en grupo de menor eficacia en naïve, mayor eficacia tras anti-TNF."],
-  ["FDA / EMA","FDA: tras falla o intolerancia a anti-TNF. EMA 2023: en ≥65 años, fumadores, riesgo CV o de neoplasia, solo si no hay alternativa."],
+  ["PANCCO CU 2026","Recomienda upadacitinib y tofacitinib (fuerte, certeza moderada) tras falla a terapia convencional o avanzada; sugiere filgotinib (condicional)."],
+  ["FDA / EMA","FDA: tras falla o intolerancia a anti-TNF. Desde oct 2025, upadacitinib también tras una terapia sistémica aprobada si el anti-TNF no es aconsejable. EMA 2023: en ≥65 años, fumadores, riesgo CV o de neoplasia, solo si no hay alternativa."],
   ["Guía chilena 2026","Recomienda JAK (fuerte) en CU moderada y en brote grave."]]},
  combo:{t:"Infliximab con tiopurina",rows:[
   ["ECCO CU 2026","Infliximab en monoterapia o combinado: ambos válidos (débil, R17). Adalimumab en monoterapia (R20)."],
@@ -1416,7 +1431,8 @@ const GCMP={
   ["ECCO CU 2026","Infliximab o ciclosporina (fuerte, R45). JAK: alternativa prometedora (PP2; TACOS). Tercera línea solo en centro experto (R47)."],
   ["ACG CU 2025","Infliximab o ciclosporina al día 3 (fuerte, R51); JAK no incluidos."],
   ["AGA CPU 2026","Rescate con infliximab, ciclosporina o JAK (dosis estándar o alta fuera de ficha); evaluar a las 72 h."],
-  ["Guía chilena 2026","Infliximab o ciclosporina sin diferencias; JAK recomendado en brote grave (fuerte, R21)."]]},
+  ["Guía chilena 2026","Infliximab o ciclosporina sin diferencias; JAK recomendado en brote grave (fuerte, R21)."],
+  ["PANCCO CU 2026","JAK como alternativa: tofacitinib si falla o está contraindicado infliximab o ciclosporina; upadacitinib sobre todo con exposición previa a anti-TNF. En centros con experiencia."]]},
  vdzec:{t:"Vedolizumab en enfermedad de Crohn",rows:[
   ["AGA EC 2025","Mayor eficacia en naïve; menor eficacia tras anti-TNF (condicional)."],
   ["ACG EC 2025","Recomienda vedolizumab EV y SC (fuerte); posquirúrgico de alto riesgo (condicional)."],
@@ -1432,6 +1448,11 @@ const GCMP={
   ["GETECCU 2025","Fragilidad pesa más que la edad; el riesgo real es el subtratamiento."]]}
 };
 const GTL=[
+ {h:"PANCCO CU 2026 (vs 2022)",li:["Primera vez que recomienda anti-IL-23 (mirikizumab, risankizumab y guselkumab): fuerte, certeza moderada.","Upadacitinib y tofacitinib: fuerte. Filgotinib, ozanimod y etrasimod: condicional.","Sugiere el paso a vedolizumab o infliximab SC tras responder a la inducción EV.","Sugiere apendicectomía laparoscópica como adyuvante en CU refractaria (condicional; ACCURE)."]},
+ {h:"PANCCO EC 2026",li:["52 recomendaciones, adaptadas de la guía colombiana de 2020 con búsquedas hasta febrero de 2026.","Cubre terapia avanzada, perianal, manejo quirúrgico y endoscópico, y prevención posoperatoria, con los recursos de Latinoamérica."]},
+ {h:"Consenso global de embarazo 2025",li:["Mantener todos los anticuerpos monoclonales en preconcepción, embarazo y lactancia, incluidos los anti-IL-23.","Aspirina en dosis baja desde las 12–16 semanas para prevenir preeclampsia pretérmino.","Rotavirus en fecha también en lactantes expuestos a biológicos; la BCG se sigue evitando.","JAK y S1P: evitar en embarazo y lactancia."]},
+ {h:"ECCO optimización de terapia 2026 (revisión tópica)",li:["Posiciones de práctica para optimizar todas las terapias avanzadas ante falla primaria o pérdida de respuesta.","Niveles y ajuste de dosis se consideran parte del manejo habitual, con evidencia distinta para cada fármaco."]},
+ {h:"BSG 2025 (vs 2019)",li:["Guía británica de EII en adultos con metodología GRADE. Se cita como complemento; sus recomendaciones aún no se integran en la comparación por temas."]},
  {h:"ECCO CU tratamiento médico 2026 (vs 2022)",li:["Incorpora mirikizumab, risankizumab, guselkumab y etrasimod con recomendación fuerte.","Sugiere vedolizumab sobre adalimumab (R24).","Tiopurina en mantención restringida a <65 años (R14).","JAK como alternativa en colitis aguda grave (PP2) y tercera línea secuencial en centro experto (R47).","Sin evidencia suficiente para terapia avanzada combinada (PP9); TDM proactivo no recomendado (PP7)."]},
  {h:"ECCO infecciones 2026 (vs 2021)",li:["Tamizaje de TBC obligatorio solo antes de anti-TNF y JAK; en el resto, según riesgo.","Vacuna recombinante de zóster para todo adulto con inmunosupresión; VRS desde los 60 años.","Strongyloides y Chagas en procedentes de zonas endémicas.","PAP/VPH en mujeres inmunosuprimidas; profilaxis de Pneumocystis en triple inmunosupresión."]},
  {h:"ACG CU 2025 (vs 2019)",li:["Incluye S1P, anti-IL-23 y upadacitinib.","La extensión no limita la terapia avanzada: la proctitis moderada-grave accede a lo mismo (KC26).","Infliximab es el anti-TNF preferido (KC45); vedolizumab sobre adalimumab (R45).","Sin exigencia de terapia escalonada por terceros pagadores (KC41)."]},
@@ -1492,8 +1513,31 @@ const REFS=[
  "Colombel JF, Sandborn WJ, Reinisch W, Mantzaris GJ, Kornbluth A, et al. Infliximab, Azathioprine, or Combination Therapy for Crohn's Disease (SONIC). N Engl J Med. 2010;362:1383-95. doi:10.1056/NEJMoa0904492",
  "Laharie D, Bourreille A, Branche J, Allez M, Bouhnik Y, et al. Ciclosporin versus infliximab in patients with severe ulcerative colitis refractory to intravenous steroids (CYSIF). Lancet. 2012;380:1909-15. doi:10.1016/S0140-6736(12)61084-8",
  "Sands BE, Feagan BG, Peyrin-Biroulet L, Danese S, Rubin DT, et al. Phase 2 Trial of Anti-TL1A Monoclonal Antibody Tulisokibart for Ulcerative Colitis. N Engl J Med. 2024;391:1119-29. doi:10.1056/NEJMoa2314076",
- "Abivax. Phase 3 ABTECT maintenance trial results; positive pre-NDA interaction with the FDA. Comunicados de prensa, 1 jun y 30 jul 2026.",
- "MSD. Tulisokibart met primary and key secondary endpoints in the Phase 3 ATLAS-UC induction-only study. Comunicado de prensa, 22 jun 2026."
+ "Abivax. Phase 3 ABTECT maintenance trial results; New Drug Application for obefazimod submitted to the FDA. Comunicados de prensa, 1 jun, 30 jul y 23 dic 2026.",
+ "MSD. Tulisokibart met primary and ranked secondary endpoints in Phase 3 ATLAS-UC (Study 1), 15 dic 2026; induction-only study (Study 2), 22 jun 2026. Comunicados de prensa.",
+ "Bouguen G, Hébuterne X, Wils P, Nancey S, Bouhnik Y, et al. Infliximab versus vedolizumab after failure of a first anti-TNF agent for moderate-to-severe ulcerative colitis (EFFICACI). Lancet Gastroenterol Hepatol. 2026. doi:10.1016/S2468-1253(26)00277-3",
+ "Johnson & Johnson. Guselkumab in perianal fistulizing Crohn's disease: FUZION, semana 24 (Digestive Disease Week 2026) y semana 48 (UEG Week y AIBD 2026). Presentaciones de congreso; ClinicalTrials.gov NCT05347095.",
+ "Wils P, Nancey S, Messmer E, Bourreille A, Buisson A, et al. Ustekinumab for fistulising perianal Crohn's disease: a randomised placebo-controlled trial from the GETAID. Gut. 2026. doi:10.1136/gutjnl-2026-339158",
+ "Noor NM, Sharip MT, Zheng H, Widmer B, Brezina B, et al. Long-term outcomes of top-down therapy versus a conventional step-up strategy in adults newly diagnosed with Crohn's disease: 5-year follow-up of the PROFILE trial. Lancet Gastroenterol Hepatol. 2026;11(11):960-70. doi:10.1016/S2468-1253(26)00192-5",
+ "Pal P, Pooja K, Naaz SM, Marri UK, Rebala P, et al. Endoscopic Balloon Dilation vs Endoscopic Stricturotomy for Short Crohn's Disease Strictures: The BEST-CD Randomized Trial. Clin Gastroenterol Hepatol. 2026. doi:10.1016/j.cgh.2026.10.012",
+ "Singh A, Goyal MK, Midha V, Mahajan R, Kaur K, et al. Tofacitinib in Acute Severe Ulcerative Colitis (TACOS): A Randomized Controlled Trial. Am J Gastroenterol. 2024;119(7):1365-72. doi:10.14309/ajg.0000000000002635",
+ "Singh A, Garg A, Bhardwaj A, Singh D, Thakur A, et al. Tofacitinib 20 vs 30 mg in acute severe ulcerative colitis: a double-blind randomized controlled trial. J Crohns Colitis. 2026;20(10):jjag147. doi:10.1093/ecco-jcc/jjag147",
+ "Arora U, Verma M, Madan D, Singh M, Kandasamy D, et al. Dual therapy with tofacitinib and steroids for acute severe ulcerative colitis: a randomized double-blind placebo-controlled trial. J Crohns Colitis. 2026;20(10):jjag149. doi:10.1093/ecco-jcc/jjag149",
+ "Gilmore R, Fernandes R, Goetz N, Chin S, Con D, et al. Janus Kinase Inhibitors for Acute Severe Ulcerative Colitis: Comparing Upadacitinib to Tofacitinib and Rescue to Sequential Salvage Therapy. Clin Gastroenterol Hepatol. 2026. doi:10.1016/j.cgh.2026.09.017",
+ "Choy MC, Li Wai Suen CFD, Con D, Boyd K, Pena R, et al. Intensified versus standard dose infliximab induction therapy for steroid-refractory acute severe ulcerative colitis (PREDICT-UC). Lancet Gastroenterol Hepatol. 2024;9(11):981-96. doi:10.1016/S2468-1253(24)00200-0",
+ "Li Wai Suen CFD, Choy MC, Con D, Cheng K, Nigro J, et al. Early Infliximab Levels and Clearance Predict Outcomes After Infliximab Rescue in Acute Severe Ulcerative Colitis: Results From PREDICT-UC. Gastroenterology. 2026;170(1):118-31. doi:10.1053/j.gastro.2025.07.020",
+ "Berset IP, Lerang F, Moum B, Jahnsen J, Grimstad T, et al. Anti-TNF withdrawal or long-term treatment in ulcerative colitis (BIOSTOP). J Crohns Colitis. 2026;20(8):jjag110. doi:10.1093/ecco-jcc/jjag110",
+ "Louis E, Resche-Rigon M, Laharie D, Satsangi J, Ding N, et al. Withdrawal of infliximab or concomitant immunosuppressant therapy in patients with Crohn's disease on combination therapy (SPARE). Lancet Gastroenterol Hepatol. 2023;8(3):215-27. doi:10.1016/S2468-1253(22)00385-5",
+ "Burisch J, Seidelin JB, Vester-Andersen MK, Wildt S, Theede K, et al. Rational Monitoring of Patients With Inflammatory Bowel Disease in Remission: Results From the Danish DK-MONITOR Delphi Consensus Study. JCC Plus. 2026;1:e70079. doi:10.1002/jcc5.70079",
+ "Mahadevan U, Seow CH, Barnes EL, Chaparro M, Flanagan E, et al. Global Consensus Statement on the Management of Pregnancy in Inflammatory Bowel Disease. Inflamm Bowel Dis. 2025;31(10):2615-64. doi:10.1093/ibd/izaf171",
+ "Núñez Figueroa P, Sánchez Orozco A, Alfaro Pérez I, Andara Ramírez MT, Balderramo D, et al. Actualización Guía de Práctica Clínica PANCCO para el tratamiento de la colitis ulcerativa en adultos. Rev Gastroenterol Peru. 2026;46(2):221-33. doi:10.47892/rgp.2026.462.2296",
+ "Juliao-Baños F, Parra-Izquierdo V, Abreu G, Alonso Soto J, Andrade Zamora D, et al. Guía PANCCO informada en evidencia para el manejo de la enfermedad de Crohn en adultos. Rev Gastroenterol Peru. 2026;46(3):351-72.",
+ "Moran GW, Gordon M, Sinopolou V, Radford SJ, Darie AM, et al. British Society of Gastroenterology guidelines on inflammatory bowel disease in adults: 2025. Gut. 2025;74(Suppl 2):s1-101. doi:10.1136/gutjnl-2024-334395",
+ "Ernest-Suarez K, Ungar B, Katsanos K, Lobatón T, Rodriguez-Lago I, et al. ECCO Topical Review on Optimisation of Therapy for Inflammatory Bowel Disease. J Crohns Colitis. 2026;20(10):jjag117. doi:10.1093/ecco-jcc/jjag117",
+ "Abreu MT, Siegmund B, Surace L, Erondu N, Chen M, et al. Phase 2 Trial of Icotrokinra for Patients with Ulcerative Colitis. N Engl J Med. 2026;395(15):1495-504. doi:10.1056/NEJMoa2604435",
+ "Reinisch W, Stepek D, Kempinski R, Danese S, Sands BE, et al. Efficacy and safety of duvakitug in patients with ulcerative colitis (RELIEVE UCCD). Lancet Gastroenterol Hepatol. 2026;11(9):775-85. doi:10.1016/S2468-1253(26)00120-2",
+ "Jairath V, Kierkuś J, Duvall GA, Danese S, Sands BE, et al. Efficacy and safety of duvakitug in patients with Crohn's disease (RELIEVE UCCD). Lancet Gastroenterol Hepatol. 2026;11(9):786-96. doi:10.1016/S2468-1253(26)00119-6",
+ "Johnson & Johnson de Chile. Tremfya (guselkumab), folleto de información al profesional, registro ISP B-2765. Diciembre 2025."
 ];
 /* ============ MOTOR DE DECISIÓN ============ */
 const TIERS=["pref","alt","baja","prec","evit"];
@@ -1518,7 +1562,7 @@ function evaluate(c){
   }else if(c.dz==="cu"){
     R.title="Colitis ulcerosa";
     R.tags.push(["cu",c.ext+" · "+({E1:"proctitis",E2:"izquierda",E3:"extensa"})[c.ext]]);
-    R.tags.push(["cu",({leve:"Leve",moderada:"Moderada",grave:"Grave ambulatoria",asuc:"Colitis aguda grave"})[c.sev]]);
+    R.tags.push(["cu",({remision:"En remisión",leve:"Leve",moderada:"Moderada",grave:"Grave ambulatoria",asuc:"Colitis aguda grave"})[c.sev]]);
   }else{
     R.title="Enfermedad de Crohn";
     R.tags.push(["ec",c.loc+(c.l4?"+L4":"")+" "+c.beh+(c.pa!=="no"?"p":"")]);
@@ -1544,7 +1588,7 @@ function evaluate(c){
   if(has("endemico"))alert("i","Zona endémica: serología de Strongyloides (o ivermectina empírica) y de Trypanosoma cruzi antes de inmunosuprimir.");
   if(age>=65||has("fragil"))alert("a","Adulto mayor: medir fragilidad (<a href=\"#fragilidad\">calculadora de Fried y escala clínica</a>) y polifarmacia; el riesgo documentado es el subtratamiento. Preferir mecanismos con buen perfil agrupado (vedolizumab, ustekinumab, anti-IL-23).");
   if(c.dz==="cu"&&eim("cep"))alert("i","CEP: ningún fármaco modifica su historia natural. Colonoscopía de vigilancia anual con cromoendoscopía desde el diagnóstico.");
-  if(c.sex==="F"&&c.preg==="embarazo")alert("a","Embarazo: la actividad, no el fármaco, determina el riesgo obstétrico. Mantener la terapia eficaz; manejo conjunto con obstetricia.");
+  if(c.sex==="F"&&c.preg==="embarazo")alert("a","Embarazo: la actividad, no el fármaco, determina el riesgo obstétrico. Mantener la terapia eficaz; manejo conjunto con obstetricia. Aspirina en dosis baja desde las 12–16 semanas para prevenir preeclampsia pretérmino (consenso global 2025).");
 
   /* ======================= COLITIS ULCEROSA ======================= */
   if(c.dz==="cu"&&!pouch){
@@ -1556,7 +1600,8 @@ function evaluate(c){
     if((sev==="leve"||sev==="moderada")&&["falla5asa","corticodep","corticorref","fallaImm"].includes(c.hist)){sev="grave";alert("i","Falla a terapia convencional: corresponde terapia de CU moderada-grave (ACG KC24).");}
     if((sev==="leve"||sev==="moderada")&&["tnf","multi"].includes(c.hist))sev="grave";
 
-    if(sev==="leve"||sev==="moderada"){
+    if(sev==="remision")remission(c,R,step,alert);
+    else if(sev==="leve"||sev==="moderada"){
       step("<b>Confirmar actividad</b>: calprotectina basal, descartar C. difficile y enteropatógenos.");
       if(c.ext==="E1"){
         add("mz_sup","pref","Inducción y mantención","Proctitis: 5-ASA rectal ≥1 g/d es de primera línea (ECCO R3, ACG R6); misma vía en mantención (ACG R18)");
@@ -1599,8 +1644,14 @@ function evaluate(c){
         R.tags.push(["","Post anti-TNF"]);
         [["upa","Mayor eficacia tras anti-TNF (AGA 2024)"],["tofa","Mayor eficacia tras anti-TNF (AGA 2024)"],["ust","Mayor eficacia tras anti-TNF (AGA 2024)"]].forEach(([id,w])=>add(id,"pref","Inducción y mantención",w));
         [["rzb","Eficacia intermedia tras anti-TNF (AGA)"],["gus","Eficacia intermedia tras anti-TNF (AGA)"],["miri","Eficacia intermedia tras anti-TNF (AGA)"],["fil","Eficacia intermedia tras anti-TNF (AGA)"]].forEach(([id,w])=>add(id,"alt","Inducción y mantención",w));
-        [["vdz","Menor eficacia tras anti-TNF (AGA 2024)"],["oza","Menor eficacia tras anti-TNF (AGA 2024)"],["etr","Menor eficacia tras anti-TNF (AGA 2024)"]].forEach(([id,w])=>add(id,"baja","Inducción y mantención",w));
+        const scF=c.tnfw==="sc"&&c.tnff!=="intol";
+        if(scF){
+          R.vdzFirst=true;
+          add("vdz","alt","Inducción y mantención","Tras falla a adalimumab o golimumab superó a infliximab: remisión sin corticoides sem 14 33 % vs 18 % (EFFICACI 2026, ECA, n = 151). La AGA 2024, previa a este ensayo, la ubica en menor eficacia tras anti-TNF");
+        }else add("vdz","baja","Inducción y mantención","Menor eficacia tras anti-TNF (AGA 2024)"+(c.tnfw!=="ifx"&&c.tnff!=="intol"?". Si el que falló fue adalimumab o golimumab, márcalo en el paso 4: cambia el orden (EFFICACI 2026)":""));
+        [["oza","Menor eficacia tras anti-TNF (AGA 2024)"],["etr","Menor eficacia tras anti-TNF (AGA 2024)"]].forEach(([id,w])=>add(id,"baja","Inducción y mantención",w));
         tnfSecond(c,add,["ifx","ada","gol"]);
+        if(scF){const it=R.items.find(x=>x.id==="ifx"&&x.ph==="Inducción y mantención");if(it)it.why.push({c:"w",t:"Tras falla a un anti-TNF subcutáneo rindió menos que vedolizumab (EFFICACI: 18 % vs 33 %). El ensayo no separó por tipo de falla en su resultado principal"})}
       }else{
         R.tags.push(["risk","Refractario multimecanismo"]);
         add("upa","pref","Inducción y mantención","Mejor rendimiento relativo en multiexpuestos; reinducción con 45 mg posible");
@@ -1614,7 +1665,7 @@ function evaluate(c){
       }
       add("aza","evit","Inducción","Tiopurina o metotrexato en monoterapia no inducen remisión (ECCO R10/R13, ACG R23)");
       if(R.items.some(i=>i.id==="ifx"&&ti(i.tier)<=1))R.combo="cu";
-      R.fail.push("Falla primaria (sin respuesta al final de la inducción con nivel adecuado) → cambiar de mecanismo.","Pérdida secundaria con nivel bajo sin anticuerpos → intensificar; con anticuerpos altos → cambio intraclase ± inmunomodulador.","Falla a ≥2 mecanismos → JAK si no se usó, cirugía o ensayo clínico.");
+      R.fail.push("Falla primaria (sin respuesta al final de la inducción con nivel adecuado) → cambiar de mecanismo.","Pérdida secundaria con nivel bajo sin anticuerpos → intensificar; con anticuerpos altos → cambio intraclase ± inmunomodulador, o vedolizumab si el que falló fue adalimumab o golimumab (EFFICACI 2026).","Falla a ≥2 mecanismos → JAK si no se usó, cirugía o ensayo clínico.");
       R.guides.add("jak");if(R.combo)R.guides.add("combo");
     }
     else if(sev==="asuc"){
@@ -1628,6 +1679,7 @@ function evaluate(c){
         step("Suspender AINE, opioides, anticolinérgicos y antidiarreicos. Sin antibióticos de rutina (ACG R48) ni NPT para reposo intestinal (ACG R49).");
         step("<b>Interconsulta precoz a cirugía</b> y tamizaje prebiológico inmediato (TBC, VHB) para no retrasar el rescate.");
         step("<b>Evaluar el día 3</b> con índice de Oxford: >8 deposiciones/día, o 3–8 con PCR >45 mg/L, predice ~85 % de colectomía.");
+        step("<b>Tofacitinib junto al corticoide desde el ingreso</b>: aún no de rutina. En TACOS mejoró la respuesta al día 7 (83 % vs 59 %); un segundo ECA (2026, 62 aleatorizados, terminado antes de tiempo) no alcanzó su desenlace principal (falla al día 6 24 % vs 36 %).");
         add("mpred","pref","Inducción","Primera línea (ECCO R43, ACG R50, AGA 2026)");
         add("hc","alt","Inducción","Equivalente a metilprednisolona");
         add("mz_or","evit","Inducción","Agregar 5-ASA oral no aporta (ECCO R44)");
@@ -1648,10 +1700,11 @@ function evaluate(c){
         step("<b>Cirugía presente en la decisión</b>: colectomía si hay perforación, hemorragia masiva o megacolon tóxico, o si el rescate falla en 5–7 días.");
         step("Antes de infliximab: confirmar TBC y VHB. Antes de ciclosporina: colesterol, Mg, creatinina y PA.");
         const ifxFail=["tnf","multi"].includes(c.hist)&&c.tnff!=="intol";
-        add("ifx",ifxFail?"prec":"pref","Rescate",ifxFail?"Falla previa a anti-TNF: preferir ciclosporina o JAK":"Infliximab o ciclosporina, equivalentes en colectomía (CYSIF, CONSTRUCT; ECCO R45, ACG R51). Cubierto por LRS (CU grave corticorrefractaria hospitalizada)","5 mg/kg; albúmina baja o PCR alta: considerar 10 mg/kg o segunda dosis precoz (ECCO R46, PREDICT-UC)");
+        add("ifx",ifxFail?"prec":"pref","Rescate",ifxFail?"Falla previa a anti-TNF: preferir ciclosporina o JAK":"Infliximab o ciclosporina, equivalentes en colectomía (CYSIF, CONSTRUCT; ECCO R45, ACG R51). Cubierto por LRS (CU grave corticorrefractaria hospitalizada)","5 mg/kg; albúmina baja o PCR alta: considerar 10 mg/kg o segunda dosis precoz (ECCO R46)");
+        add("ifx",ifxFail?"prec":"pref","Rescate","PREDICT-UC: iniciar con 10 mg/kg no superó a 5 mg/kg en respuesta al día 7 ni en colectomía a 3 meses. Posible ventaja solo con aclaramiento alto (análisis secundario)");
         add("csa",c.hist==="fallaImm"?"alt":"pref","Rescate",c.hist==="fallaImm"?"Falla previa a tiopurina: sin puente de mantención natural; considerar vedolizumab como mantención (ACG R54)":"Equivalente a infliximab; vida media corta (ventaja si se va a cirugía)");
-        add("tofa","alt","Rescate","TACOS (ECA): respuesta 83 % vs 59 %, menos rescate. Guía chilena 2026 R21 (fuerte); ECCO PP2; AGA 2026","10 mg c/8 h (fuera de ficha) o 10 mg c/12 h");
-        add("upa","alt","Rescate","Series: sobrevida libre de colectomía a 90 días ~84 %; comparativa 2026 con tofacitinib","45 mg/d");
+        add("tofa","alt","Rescate","Guía chilena 2026 R21 (fuerte); ECCO PP2; AGA 2026; PANCCO 2026. TACOS (ECA, n = 104) lo probó junto al corticoide EV, no como rescate tras su falla: respuesta 83 % vs 59 %","10 mg c/12 h (fuera de ficha). 10 mg c/8 h no mostró ventaja en un ECA piloto de 2026 (n = 72)");
+        add("upa","alt","Rescate","Series: sobrevida libre de colectomía a 90 días ~84 %. Cohorte 2026 (n = 150): colectomía a 52 semanas 23 % vs 43 % con tofacitinib; retrospectiva","45 mg/d");
         add("vdz","evit","Rescate","No como rescate");add("oza","evit","Rescate","Sin evidencia");add("etr","evit","Rescate","Sin evidencia");
         R.fail.push("Sin respuesta al rescate en 5–7 días → colectomía subtotal con ileostomía.","Mantención: tras infliximab → infliximab ± tiopurina (ACG R52); tras ciclosporina → tiopurina (ACG R53) o vedolizumab (ACG R54); tras JAK → el mismo JAK.");
         R.guides.add("asuc");if(!ifxFail)R.combo="cu";
@@ -1697,7 +1750,8 @@ function evaluate(c){
       R.fail.push("Rutgeerts ≥ i2b → iniciar o escalar terapia avanzada (anti-TNF, vedolizumab, ustekinumab).");
     }
 
-    if(c.act!=="remision"){
+    if(c.act==="remision"){if(!c.postop)remission(c,R,step,alert)}
+    else{
       if(mild){
         step("<b>Bajo riesgo y actividad leve</b>: tratamiento de inducción sin mantención obligatoria; monitorizar con calprotectina, PCR e imagen (ACG KC39).");
         if(ileal){
@@ -1722,13 +1776,13 @@ function evaluate(c){
           add("pred","alt","Puente","Opcional mientras actúa la terapia avanzada (AGA R15)");
           if(ileal&&c.act==="moderada"&&!grave)add("bud_cir","alt","Puente","Ileocecal moderada: puente no sistémico");
         }
-        step("<b>Terapia avanzada precoz</b> (AGA R15; ACG R3: no exige falla a terapia convencional).");
+        step("<b>Terapia avanzada precoz</b> (AGA R15; ACG R3: no exige falla a terapia convencional)."+(c.hist==="naive"?" PROFILE a 5 años en recién diagnosticados: 6 cirugías abdominales con anti-TNF desde el inicio vs 28 con escalamiento gradual (193 por grupo).":""));
         step("<b>Imagen basal</b> (enteroRM o ecografía intestinal) e ileocolonoscopía con SES-CD para tener con qué medir la respuesta.");
         const naive=["naive","falla5asa","corticodep","corticorref","fallaImm"].includes(c.hist);
         if(naive){
           R.tags.push(["","Naïve a terapia avanzada"]);
           [["ifx","Mayor eficacia en naïve (AGA 2025); el más estudiado en enfermedad grave y penetrante"],["ada","Mayor eficacia en naïve (AGA 2025)"],["rzb","Mayor eficacia en naïve (AGA 2025)"],["gus","Mayor eficacia en naïve (AGA 2025)"],["ust","Mayor eficacia en naïve (AGA 2025); equivalente a adalimumab (SEAVUE)"],["miri","Mayor eficacia en naïve (AGA 2025)"],["vdz","Mayor eficacia en naïve (AGA 2025), inicio lento (hasta 14 semanas)"]].forEach(([id,w])=>add(id,"pref","Inducción y mantención",w));
-          add("upa","baja","Inducción y mantención","Menor eficacia relativa en naïve según AGA 2025; FDA y ACG lo posicionan tras anti-TNF");
+          add("upa","baja","Inducción y mantención","Menor eficacia relativa en naïve según AGA 2025; ACG lo posiciona tras anti-TNF. La FDA lo permite antes solo si el anti-TNF no es aconsejable (oct 2025)");
           add("czp","baja","Inducción y mantención","Menor eficacia relativa (AGA 2025)");
           if(!ecRisk){add("aza","alt","Mantención","Mantención tras inducción con corticoides en bajo riesgo (AGA R6, ACG R9)");add("mtx","alt","Mantención","SC/IM 25 → 15 mg/semana (AGA R7, ACG R11)");}
           else{add("aza","baja","Mantención","En alto riesgo, la monoterapia con inmunomodulador queda corta");}
@@ -1765,7 +1819,7 @@ function evaluate(c){
         ["ada","ifx"].forEach(id=>{const it=R.items.find(x=>x.id===id&&x.ph==="Inducción y mantención");if(it&&ti(it.tier)>0&&ti(it.tier)<3){it.tier="pref";it.why.push({c:"p",t:"Estenosis inflamatoria: CREOLE"})}});
       }
       if(c.b2==="fibrotica"||c.b2==="mixta"){
-        if(c.b2l==="corta")step("<b>Estenosis fibrótica corta (≤5 cm) y accesible</b>: dilatación endoscópica con balón (18–20 mm); repetible. Sin fístula ni absceso asociados.");
+        if(c.b2l==="corta")step("<b>Estenosis fibrótica corta (≤5 cm) y accesible</b>: dilatación endoscópica con balón (18–20 mm); repetible. Sin fístula ni absceso asociados. En estenosis <3 cm la estricturotomía endoscópica recurrió menos a 1 año que el balón (30 % vs 55 %; BEST-CD, n = 106), pero solo en centro experto.");
         else step("<b>Estenosis larga, múltiple o con fístula</b>: cirugía (resección o estricturoplastía).");
         step("Sin terapia médica antifibrótica aprobada; los anti-TL1A se estudian con ese objetivo.");
       }
@@ -1783,7 +1837,7 @@ function evaluate(c){
       step("<b>RM de pelvis</b> (clasificación de Parks, MAGNIFI-CD/Van Assche) y evaluación por coloproctología.");
       if(c.pa==="simple"){
         step("<b>Fístula simple</b>: asintomática y sin actividad luminal puede observarse; si es baja con recto sano, la fistulotomía es opción (coloproctología). Clasificar con <a href=\"#scores\">TOpClass</a>.");
-        add("ifx","pref","Perianal","Fístula simple sintomática o persistente: anti-TNF es la única clase con ECA de cierre fistuloso (ACCENT II)","5 mg/kg sem 0-2-6; objetivo valle ≥10 µg/mL");
+        add("ifx","pref","Perianal","Fístula simple sintomática o persistente: anti-TNF es la clase con más evidencia de cierre fistuloso (ACCENT II)","5 mg/kg sem 0-2-6; objetivo valle ≥10 µg/mL");
         add("ada","alt","Perianal","Anti-TNF SC (CHARM subanálisis)");
         add("cipro","alt","Perianal","Control sintomático: mejora el drenaje, pero el cierre es pobre y recae al suspender (Thia 2009: remisión 30 % vs 12,5 % placebo, n = 25, p = 0,41). Mejor tolerado que metronidazol","500 mg c/12 h × 4–8 semanas");
         add("metro","alt","Perianal","Control sintomático; peor tolerancia (abandono 71 % en Thia 2009, neuropatía en uso prolongado)","500 mg c/12 h × 4–8 semanas");
@@ -1791,17 +1845,18 @@ function evaluate(c){
         step("<b>Examen bajo anestesia</b> con drenaje y setón laxo antes de la terapia avanzada (ACG KC50). Definir el objetivo con <a href=\"#scores\">TOpClass</a> (2a cierre, 2b control de síntomas, 2c-3 desfuncionalización o proctectomía).");
         step("Retirar el setón tras la inducción; cirugía reparadora (colgajo de avance, LIFT) solo con recto sin actividad. Refractario: desfuncionalización o proctectomía.");
         const tnfF=["tnf","multi"].includes(c.hist)&&(c.tnff==="primaria"||c.tnff==="farmaco");
-        add("ifx",tnfF?"baja":"pref","Perianal",tnfF?"Falla de mecanismo a anti-TNF":"Única clase con ECA de cierre fistuloso (ACCENT II; ACG R24). Cubierto por LRS (EC fístula perianal compleja)","5 mg/kg sem 0-2-6; objetivo valle ≥10 µg/mL");
+        add("ifx",tnfF?"baja":"pref","Perianal",tnfF?"Falla de mecanismo a anti-TNF":"La mayor evidencia de cierre fistuloso (ACCENT II; ACG R24). Cubierto por LRS (EC fístula perianal compleja)","5 mg/kg sem 0-2-6; objetivo valle ≥10 µg/mL");
         add("ada",tnfF?"baja":"alt","Perianal","ACG R25 (condicional); CHARM subanálisis");
         add("metro","alt","Perianal","Antibiótico + anti-TNF mejora la respuesta (ACG R26, ADAFI)");
         add("cipro","alt","Perianal","Antibiótico + anti-TNF (ADAFI)");
-        add("ust",tnfF?"alt":"baja","Perianal","ACG R28 (condicional, evidencia muy baja)");
+        add("gus","alt","Perianal","FUZION (ECA fase 3): cierre clínico más RM sin colecciones a la sem 24 28 % y 27 % vs 10 % con placebo, incluidos pacientes con biológicos previos. Presentado en congresos, sin publicación completa a dic 2026","200 mg EV sem 0-4-8 → 100 mg SC c/8 sem o 200 mg SC c/4 sem");
+        add("ust","alt","Perianal","ECA de GETAID 2026, pequeño (n = 32; 69 % con falla a anti-TNF): remisión clínica y por RM sem 12 62 % vs 25 %, pero 31 % a la sem 48. ACG R28 (condicional)");
         add("upa",tnfF?"alt":"baja","Perianal","Análisis post hoc de 3 ECA (ACG R29)");
-        add("rzb","baja","Perianal","Datos limitados");add("gus","baja","Perianal","Datos limitados");
+        add("rzb","baja","Perianal","Datos limitados");add("miri","baja","Perianal","Sin ensayo en fístula perianal");
         add("vdz","baja","Perianal","ACG R27 (condicional, evidencia muy baja); no como monoterapia inicial");
         if(!tnfF)R.combo="ec";
         alert("i","Infliximab SC no se cubre por LRS con enfermedad perianal.");
-        R.fail.push("Fístula compleja sin cierre con infliximab optimizado (valle ≥10–20 µg/mL) → ustekinumab, upadacitinib o anti-IL-23; reevaluar cirugía.");
+        R.fail.push("Fístula compleja sin cierre con infliximab optimizado (valle ≥10–20 µg/mL) → guselkumab, ustekinumab o upadacitinib; reevaluar cirugía.");
       }
     }
   }
@@ -1869,7 +1924,7 @@ function evaluate(c){
     const hasAdv=R.items.some(i=>ADV.includes(D[i.id].cl)&&ti(i.tier)<=1);
     if(!pouch&&sysE.length&&!hasAdv){
       const tx=sysE.map(k=>MEIN[k]).join(", ");
-      step(`<b>Manifestación extraintestinal con curso propio</b> (${tx}): justifica terapia avanzada aunque la actividad luminal sea leve; elegir un fármaco que trate la EII y la MEI, con reumatología, oftalmología o dermatología (ECCO MEI 2024).`);
+      step(`<b>Manifestación extraintestinal con curso propio</b> (${tx}): justifica terapia avanzada aunque el intestino esté con poca actividad o en remisión; elegir un fármaco que trate la EII y la MEI, con reumatología, oftalmología o dermatología (ECCO MEI 2024).`);
       const cand=c.dz==="cu"?["ifx","ada","gol","ust","rzb","gus","upa","tofa"]:["ifx","ada","ust","rzb","gus","upa"];
       cand.forEach(id=>add(id,"alt","Inducción y mantención",`Por MEI (${tx})`));
       R.fail.push("La MEI sigue activa con la EII en remisión → cambiar a un mecanismo con eficacia demostrada en esa MEI (ver motivos en cada fármaco).");
@@ -1995,8 +2050,9 @@ function evaluate(c){
       if(isS)down(it,"evit",p==="lactancia"?"Lactancia: evitar S1P":p==="embarazo"?"Teratogénico: no usar en el embarazo":"Teratogénico: lavado antes de concebir (ozanimod 3 meses, etrasimod 1–2 semanas)",p==="embarazo");
       if(id==="mtx")down(it,"evit",p==="deseo"?"Teratogénico y abortivo: suspender 3–6 meses antes de concebir":p==="lactancia"?"Se excreta en la leche: no usar en lactancia":"Teratogénico y abortivo: no usar en el embarazo",p!=="deseo");
       if(isTio&&p==="embarazo")warn(it,"No iniciar durante el embarazo; continuar si ya estaba en uso");
-      if((isT||k==="int"||k==="p40")&&it.tier!=="evit"){up(it,p==="lactancia"?"Compatible con lactancia":"Datos de seguridad en embarazo (PIANO)");if(isT&&p==="embarazo")warn(it,"Exposición en 3er trimestre: diferir vacunas vivas del lactante hasta los 6 meses")}
-      if(k==="p19")warn(it,"Datos limitados en embarazo: continuar si ya en uso, decisión individual");
+      if((isT||k==="int"||k==="p40")&&it.tier!=="evit"){up(it,p==="lactancia"?"Compatible con lactancia":"Datos de seguridad en embarazo (PIANO)");}
+      if(k==="p19")pos(it,"Consenso global 2025: mantener si ya está en uso, también en lactancia; datos directos limitados");
+      if((isT||safe)&&p==="embarazo")warn(it,"Lactante expuesto: rotavirus en fecha, pero diferir la BCG (en Chile se pone al nacer): avisar a neonatología (consenso global 2025)");
       if(id==="czp"&&p!=="lactancia")pos(it,"Transferencia placentaria mínima");
       if(id==="cipro")down(it,"evit","Evitar quinolonas en embarazo");
     }
@@ -2018,16 +2074,40 @@ function evaluate(c){
   /* orden dentro de cada nivel: según contexto */
   const SAFE={int:0,p40:0,p19:0,asa:0,abx:0,prob:0,cort:1,tnf:1,s1p:2,jak:2,imm:2,cni:2};
   const spd=it=>{const k=(D[it.id].kin||{})[c.dz];return k?k.on[0]:/Rescate|Puente/.test(it.ph)?0:6};
-  const sf=it=>SAFE[D[it.id].cl]??1, cl=it=>CHILE_ORDER[D[it.id].chile];
+  const sf=it=>SAFE[D[it.id].cl]??1, cl=it=>CHILE_ORDER[chOf(it.id,c.dz)];
   const severe=(c.dz==="cu"&&!pouch&&["grave","asuc"].includes(c.sev))||(c.dz==="ec"&&c.act==="grave");
   const frailCtx=age>=65||has("fragil")||has("infRec")||has("neoActiva")||has("neo5");
   let keys;
   if(severe){keys=[spd,sf,cl];R.order="rapidez de acción y luego seguridad (actividad grave)"}
   else if(frailCtx){keys=[sf,cl,spd];R.order=age>=65?"seguridad, disponibilidad en Chile y rapidez de acción (adulto mayor)":"seguridad, disponibilidad en Chile y rapidez de acción (riesgo infeccioso u oncológico)"}
   else{keys=[cl,spd,sf];R.order="disponibilidad en Chile y luego rapidez de acción"}
-  if(c.dz==="ec"&&c.pa&&c.pa!=="no"){keys.unshift(it=>/perianal/i.test(it.ph)?0:1);R.order="eficacia perianal primero; luego "+R.order}
+  if(c.dz==="ec"&&c.pa&&c.pa!=="no"){const PR={ifx:0,ada:1,gus:2,ust:3,upa:4};keys.unshift(it=>/perianal/i.test(it.ph)?(PR[it.id]??5):9);R.order="evidencia en fístula perianal primero; luego "+R.order}
   R.items.sort((a,b)=>{let d=ti(a.tier)-ti(b.tier);for(const f of keys){if(d)break;d=f(a)-f(b)}return d});
+  /* EFFICACI: tras falla a anti-TNF SC, vedolizumab antes que otro anti-TNF si comparten nivel */
+  if(R.vdzFirst){
+    const same=i=>i.ph==="Inducción y mantención",v=R.items.find(i=>i.id==="vdz"&&same(i));
+    if(v){const mv=R.items.filter(i=>D[i.id].cl==="tnf"&&same(i)&&i.tier===v.tier&&R.items.indexOf(i)<R.items.indexOf(v));
+      R.items=R.items.filter(i=>!mv.includes(i));R.items.splice(R.items.indexOf(v)+1,0,...mv);}
+  }
   return R;
+}
+
+/* ---------- remisión: seguimiento y desescalada (no ordena fármacos) ---------- */
+function remission(c,R,step,alert){
+  const cu=c.dz==="cu",colon=cu?c.ext!=="E1":c.loc!=="L1";
+  R.rem=true;
+  alert("i","En remisión: esta pantalla orienta el seguimiento y la desescalada; no propone iniciar fármacos por la actividad intestinal.");
+  step(`<b>Confirmar que la remisión es objetiva</b>: sin síntomas, PCR normal, calprotectina &lt;200 µg/g (&lt;100 indica control profundo) y ${cu?"Mayo endoscópico 0":"SES-CD ≤2"} (STRIDE-III).`);
+  if(cu)step("<b>Mantener lo que logró la remisión</b>. Con 5-ASA, oral ≥2 g/d (ECCO 2026). El corticoide no es mantención.");
+  else step("<b>Mantener lo que logró la remisión</b>. Ni la prednisona ni la budesonida mantienen la remisión (ACG R6). EC leve de bajo riesgo sin tratamiento: calprotectina cada 6 meses el primer año y reevaluar con endoscopía o imagen a los 12 meses (DK-MONITOR 2026).");
+  if(cu)step("<b>Si está con anti-TNF, continuar</b>. En BIOSTOP (n = 172, remisión profunda) retirarlo dio más brotes a 2 años (52 % vs 12 %) y menos remisión endoscópica (80 % vs 96 %). Si el paciente quiere suspender: decisión compartida y control estrecho.");
+  else step("<b>Si está con infliximab + inmunosupresor, retirar primero el inmunosupresor</b>, no el infliximab. SPARE, recaída a 2 años: 14 % con ambos, 10 % sin inmunosupresor y 36 % sin infliximab. AGA 2025: retirarlo tras ≥6 meses de remisión (R13–R14).");
+  if(cu)step("<b>Si está con infliximab + tiopurina</b>, retirar primero la tiopurina; el dato viene de EC (SPARE, AGA R13).");
+  if(cu||c.hist==="tnf"||c.hist==="multi")step(`<b>Si está con un JAK</b>, usar la menor dosis que mantenga la remisión (${cu?"tofacitinib 5 mg c/12 h o upadacitinib 15 mg/d":"upadacitinib 15 mg/d"}).`);
+  step(`<b>Control de actividad</b>: síntomas, PCR y calprotectina al menos cada 12 meses; más seguido (cada 3–6 meses) con curso agresivo, recaídas frecuentes o biomarcadores inestables. ${cu?"Con controles normales no se requiere endoscopía de rutina para medir actividad":"Con controles normales, imagen o endoscopía cada ~5 años si cambiaría la conducta"} (DK-MONITOR 2026, consenso danés). Niveles de fármaco solo si hay sospecha de falla.`);
+  if(colon)step("<b>Vigilancia de displasia</b>, aparte del control de actividad: colonoscopía desde los 6–8 años de síntomas"+(cu?"":" si hay compromiso colónico extenso")+"; con CEP, anual desde el diagnóstico.");
+  R.fail.push("Síntomas o calprotectina en alza → confirmar inflamación con endoscopía o ecografía intestinal, y optimizar lo actual antes de cambiar.","Síntomas sin inflamación → buscar intestino irritable, malabsorción de sales biliares o sobrecrecimiento; no escalar.");
+  R.fail.push(cu?"Recaída tras retirar un anti-TNF → retratar con anti-TNF (éxito en 20 de 27; BIOSTOP).":"Recaída tras retirar infliximab → retratar con infliximab (remisión en 22 de 23; SPARE).");
 }
 
 function tnfSecond(c,add,ids){
@@ -2042,8 +2122,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const F=$("#f");
 let onlyChile=false, lastR=null, lastC=null;
 
-const OPT=["b2","b2l","b3","preg","tpmt","asuc","ipaa"];
-const DEF={ipaa:"no",dz:"ec",ext:"E3",sev:"moderada",asuc:"ingreso",loc:"L1",beh:"B1",b2:"inflamatoria",b2l:"corta",b3:"fistula",pa:"no",act:"moderada",hist:"naive",tnff:"primaria",sex:"M",preg:"no",tpmt:"nd"};
+const OPT=["b2","b2l","b3","preg","tpmt","asuc","ipaa","tnfw"];
+const DEF={ipaa:"no",dz:"ec",ext:"E3",sev:"moderada",asuc:"ingreso",loc:"L1",beh:"B1",b2:"inflamatoria",b2l:"corta",b3:"fistula",pa:"no",act:"moderada",hist:"naive",tnff:"primaria",tnfw:"nd",sex:"M",preg:"no",tpmt:"nd"};
 const PRESETS=[
  {k:"ec70",l:"EC ileal leve · 70 años",v:{dz:"ec",loc:"L1",beh:"B1",pa:"no",act:"leve",hist:"naive",age:70,wt:72,sex:"M",preg:"no",co:["hta"],eim:[],ecr:[],tpmt:"nd"}},
  {k:"cu32",l:"CU E3 corticodependiente · 32 años",v:{dz:"cu",ext:"E3",sev:"moderada",hist:"corticodep",age:32,wt:61,sex:"F",preg:"deseo",cur:["joven"],co:[],eim:["art1"],tpmt:"normal"}},
@@ -2052,24 +2132,27 @@ const PRESETS=[
  {k:"cu68",l:"CU post anti-TNF · 68 años, riesgo CV",v:{dz:"cu",ext:"E2",sev:"grave",hist:"tnf",tnff:"primaria",age:68,wt:80,sex:"M",preg:"no",cur:[],co:["tabaco","hta","dlp"],eim:[],tpmt:"nd"}},
  {k:"b2",l:"EC estenosante mixta",v:{dz:"ec",loc:"L1",beh:"B2",b2:"mixta",b2l:"corta",pa:"no",act:"moderada",hist:"naive",age:38,wt:66,sex:"F",preg:"no",ecr:["ulceras"],co:[],eim:["axial"],tpmt:"nd"}},
  {k:"pouch",l:"Reservorio · pouchitis refractaria",v:{dz:"cu",ipaa:"si",pch:"carp",age:41,wt:68,sex:"M",preg:"no",cur:[],co:[],eim:[],tpmt:"nd"}},
- {k:"emb",l:"CU en embarazo",v:{dz:"cu",ext:"E2",sev:"moderada",hist:"falla5asa",age:30,wt:64,sex:"F",preg:"embarazo",cur:[],co:[],eim:[],tpmt:"nd"}}
+ {k:"emb",l:"CU en embarazo",v:{dz:"cu",ext:"E2",sev:"moderada",hist:"falla5asa",age:30,wt:64,sex:"F",preg:"embarazo",cur:[],co:[],eim:[],tpmt:"nd"}},
+ {k:"cuada",l:"CU con falla a adalimumab · 39 años",v:{dz:"cu",ext:"E3",sev:"moderada",hist:"tnf",tnff:"inmuno",tnfw:"sc",age:39,wt:70,sex:"M",preg:"no",cur:[],co:[],eim:[],tpmt:"nd"}},
+ {k:"rem",l:"EC en remisión con infliximab + azatioprina",v:{dz:"ec",loc:"L3",beh:"B1",pa:"no",act:"remision",hist:"fallaImm",age:35,wt:68,sex:"F",preg:"no",ecr:[],co:[],eim:[],tpmt:"nd"}}
 ];
 
 function readForm(){
   const fd=new FormData(F), g=n=>fd.get(n)||(OPT.includes(n)?DEF[n]:null);
-  const c={ipaa:g("ipaa"),pch:g("pch"),dz:g("dz"),ext:g("ext"),sev:g("sev"),asuc:g("asuc"),loc:g("loc"),l4:!!fd.get("l4"),beh:g("beh"),b2:g("b2"),b2l:g("b2l"),b3:g("b3"),pa:g("pa"),act:g("act"),postop:!!fd.get("postop"),hist:g("hist"),tnff:g("tnff"),sex:g("sex"),preg:g("preg"),tpmt:g("tpmt"),
+  const c={ipaa:g("ipaa"),pch:g("pch"),dz:g("dz"),ext:g("ext"),sev:g("sev"),asuc:g("asuc"),loc:g("loc"),l4:!!fd.get("l4"),beh:g("beh"),b2:g("b2"),b2l:g("b2l"),b3:g("b3"),pa:g("pa"),act:g("act"),postop:!!fd.get("postop"),hist:g("hist"),tnff:g("tnff"),tnfw:g("tnfw"),sex:g("sex"),preg:g("preg"),tpmt:g("tpmt"),
     age:parseInt(fd.get("age"))||0,wt:parseFloat(fd.get("wt"))||0,cur:fd.getAll("cur"),ecr:fd.getAll("ecr"),co:fd.getAll("co"),eim:fd.getAll("eim")};
   c.asucSet=!!fd.get("asuc");
   const SER={vhb:{pos:"hbsag",res:"antihbc",neg:"vhbNoInm"},tbc:{lat:"tbcl",act:"tbcAct"},vhc:{pos:"vhc"},vih:{pos:"vih"},vzv:{neg:"vzvneg"},ebv:{neg:"ebvneg"}};
   const SERN={vhb:"VHB",tbc:"TBC",vhc:"VHC",vih:"VIH",vzv:"VVZ",ebv:"VEB"};
   c.pend=[];Object.keys(SER).forEach(k=>{const v=fd.get("s_"+k)||"nd";if(v==="nd")c.pend.push(SERN[k]);else if(SER[k][v])c.co.push(SER[k][v])});if(c.sex!=="F")c.preg="no";
   if(!["tnf","multi"].includes(c.hist))c.tnff=null;
+  if(c.hist!=="tnf"||c.dz!=="cu")c.tnfw="nd";
   return c;
 }
 function setForm(v){
   F.reset();
   const o=Object.assign({},DEF,v);
-  ["ipaa","pch","dz","ext","sev","asuc","loc","beh","b2","b2l","b3","pa","act","hist","tnff","sex","preg","tpmt"].forEach(n=>{const el=F.querySelector(`input[name="${n}"][value="${o[n]}"]`);if(el)el.checked=true});
+  ["ipaa","pch","dz","ext","sev","asuc","loc","beh","b2","b2l","b3","pa","act","hist","tnff","tnfw","sex","preg","tpmt"].forEach(n=>{const el=F.querySelector(`input[name="${n}"][value="${o[n]}"]`);if(el)el.checked=true});
   $("#age").value=o.age||"";$("#wt").value=o.wt||"";
   ["cur","ecr","co","eim"].forEach(n=>(o[n]||[]).forEach(val=>{const el=F.querySelector(`input[name="${n}"][value="${val}"]`);if(el)el.checked=true}));
   if(o.l4)$("#l4").checked=true; if(o.postop)$("#postop").checked=true;
@@ -2091,11 +2174,11 @@ function vis(c){
   $$("[data-cnt]").forEach(el=>{const g=el.dataset.cnt;if(g==="ser"){const n=document.querySelectorAll('#g-ser input[type=radio]:checked:not([value="nd"])').length;el.textContent=n?`${n}/6 registradas`:"";return}const n=document.querySelectorAll(`#g-${g} input[type=checkbox]:checked`).length;el.textContent=n?n+" marcado"+(n>1?"s":""):""});
   ["q-ext","q-sev","q-cur"].forEach(i=>$("#"+i).hidden=p.pouch);$("#q-pch").hidden=!p.pouch;
   $("#q-asuc").hidden=c.sev!=="asuc"||p.pouch;$("#q-b2").hidden=c.beh!=="B2";$("#q-b3").hidden=c.beh!=="B3";
-  $("#q-tnf").hidden=!["tnf","multi"].includes(c.hist);$("#q-preg").hidden=c.sex!=="F";
+  $("#q-tnf").hidden=!["tnf","multi"].includes(c.hist);$("#q-tnfw").hidden=!(c.hist==="tnf"&&c.dz==="cu"&&["leve","moderada","grave"].includes(c.sev));$("#q-preg").hidden=c.sex!=="F";
 }
 
 /* ---------- helpers de presentación ---------- */
-function badge(id){const d=D[id];const b=CHILE[d.chile];return `<span class="badge ${b[1]}" title="${esc(d.chileTx||b[2])}">${b[0]}</span>`}
+function badge(id,dz){const d=D[id];const b=CHILE[chOf(id,dz)];return `<span class="badge ${b[1]}" title="${esc(d.chileTx||b[2])}">${b[0]}</span>`}
 function wk(w){return w<1?`día ${Math.max(1,Math.round(w*7))}`:`sem ${w}`}
 function kinBar(k,max){
   if(!k)return"";max=max||24;const P=w=>Math.min(100,w/max*100);
@@ -2125,7 +2208,7 @@ function render(){
   }
   const R=evaluate(c);lastR=R;
   let h=`<div class="casehead"><div class="k">Caso</div><h3>${esc(R.title)}</h3><div class="tags">${R.tags.map(([k,t])=>`<span class="tag ${k}">${esc(t)}</span>`).join("")}</div>
-   <div class="acts"><button class="btn pri" type="button" id="copy">Copiar resumen para la ficha</button><label class="toggle"><input type="checkbox" id="onlycl" ${onlyChile?"checked":""}> Solo disponibles en Chile</label></div></div>`;
+   <div class="acts"><button class="btn pri" type="button" id="copy">Copiar resumen para la ficha</button><label class="toggle"><input type="checkbox" id="onlycl" ${onlyChile?"checked":""}> Solo con registro en Chile</label></div></div>`;
   const prefs=R.items.filter(i=>i.tier==="pref"&&(!onlyChile||D[i.id].chile!=="no"));
   if(prefs.length){
     const main=prefs.filter(i=>!/Puente/.test(i.ph)).slice(0,4), bridge=prefs.filter(i=>/Puente/.test(i.ph));
@@ -2133,7 +2216,7 @@ function render(){
   }
   const bold=t=>t.replace(/^([^:<]{3,70}):/,"<b>$1:</b>");
   if(R.alerts.length)h+=`<div class="alerts">${R.alerts.map(a=>`<div class="al ${a.lvl}"><b class="ic">${a.lvl==="r"?"ALTO":a.lvl==="a"?"OJO":"NOTA"}</b><span>${bold(a.t)}</span></div>`).join("")}</div>`;
-  if(R.steps.length)h+=`<div class="box"><h4>Plan inmediato</h4><ol class="steps">${R.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`;
+  if(R.steps.length)h+=`<div class="box"><h4>${R.rem?"Seguimiento":"Plan inmediato"}</h4><ol class="steps">${R.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`;
   let hidden=0;
   TIERS.forEach(t=>{
     let its=R.items.filter(i=>i.tier===t);
@@ -2145,7 +2228,7 @@ function render(){
       const d=D[it.id],k=(d.kin||{})[c.dz],dl=doseLine(it,c.dz);
       const whys=it.why.filter((w,i,a)=>a.findIndex(x=>x.t===w.t)===i);
       const evk=t!=="evit"?"":whys.some(w=>w.ci)?["ci","Contraindicado"]:whys.some(w=>w.c==="x")?["rb","Riesgo mayor que el beneficio"]:["sb","Sin beneficio en este escenario"];
-      h+=`<div class="drow"><div class="nm"><b>${esc(d.n)}</b>${evk?`<span class="evk ${evk[0]}">${evk[1]}</span>`:""}<span class="ph">${esc(it.ph)}</span><span class="cls">${CLS[d.cl]}</span>${badge(it.id)}</div>
+      h+=`<div class="drow"><div class="nm"><b>${esc(d.n)}</b>${evk?`<span class="evk ${evk[0]}">${evk[1]}</span>`:""}<span class="ph">${esc(it.ph)}</span><span class="cls">${CLS[d.cl]}</span>${badge(it.id,c.dz)}</div>
       <button class="btn go" type="button" data-ficha="${it.id}" data-ph="${esc(it.ph)}">Ficha</button>
       ${dl?`<div class="dose">${esc(dl)}${d.kinTx?` <em>· inicio: ${esc(d.kinTx.charAt(0).toLowerCase()+d.kinTx.slice(1))}</em>`:""}</div>`:""}
       <ul class="why">${whys.map(w=>`<li class="${w.c}">${w.ci?"<b>Contraindicado:</b> ":""}${esc(w.t)}</li>`).join("")}</ul>
@@ -2167,10 +2250,10 @@ function render(){
     ${R.comboWarn?`<div class="al a" style="margin-bottom:8px"><b class="ic">OJO</b><span>Este paciente tiene factores que desaconsejan la tiopurina (edad, neoplasia, VEB negativo, TPMT o fragilidad): preferir infliximab en monoterapia con TDM proactivo o metotrexato.</span></div>`:""}
     <ul class="why">${w.map(x=>`<li class="n">${x}</li>`).join("")}</ul>
     ${c.hist==="multi"?`<p class="note" style="margin-top:8px">Terapia avanzada combinada (dos biológicos o biológico + JAK): series observacionales en refractariedad o MEI no controlada; ECCO 2026 no la recomienda fuera de centro experto (PP9).</p>`:""}</div>`;
-  }else if(c.hist==="multi"){
-    h+=`<div class="box"><h4>Terapia combinada avanzada</h4><p style="font-size:.86rem;color:var(--fg-2);margin:0">Dos terapias avanzadas (p. ej. vedolizumab + anti-TNF o anti-IL-23 + JAK) solo en refractariedad multimecanismo o MEI no controlada, en centro experto. Evidencia observacional; VEGA y DUET en fase 2. ECCO 2026 PP9: insuficiente para recomendarla de rutina.</p></div>`;
+  }else if(c.hist==="multi"&&!R.rem){
+    h+=`<div class="box"><h4>Terapia combinada avanzada</h4><p style="font-size:.86rem;color:var(--fg-2);margin:0">Dos terapias avanzadas (p. ej. vedolizumab + anti-TNF o anti-IL-23 + JAK) solo en refractariedad multimecanismo o MEI no controlada, en centro experto. Evidencia observacional y de fase 2 (VEGA, DUET). ECCO 2026 PP9: insuficiente para recomendarla de rutina.</p></div>`;
   }
-  if(R.fail.length)h+=`<div class="box"><h4>Si falla</h4><ul class="why">${R.fail.map(x=>`<li class="n">${esc(x)}</li>`).join("")}</ul></div>`;
+  if(R.fail.length)h+=`<div class="box"><h4>${R.rem?"Si hay dudas o recae":"Si falla"}</h4><ul class="why">${R.fail.map(x=>`<li class="n">${esc(x)}</li>`).join("")}</ul></div>`;
 
   const top=R.items.filter(i=>i.tier==="pref"&&D[i.id].kin&&D[i.id].kin[c.dz]);
   if(top.length){
@@ -2179,7 +2262,7 @@ function render(){
   }
   const gl=relGuides(R,c);
   if(gl.length){h+=`<details class="more gd"><summary>Dónde discrepan las guías <small>${gl.length} tema(s) · ${esc(gl.map(g=>GDRUG[g]).join(", "))}</small></summary><div class="box">${gl.map(g=>gTable(g)).join("")}</div></details>`}
-  if(c.hist==="multi")h+=`<p class="note">Refractario a ≥2 mecanismos: considerar ensayo clínico. Las moléculas en fase 2–3 están en la pestaña <a href="#pipeline">En investigación</a>.</p>`;
+  if(c.hist==="multi"&&!R.rem)h+=`<p class="note">Refractario a ≥2 mecanismos: considerar ensayo clínico. Las moléculas en fase 2–3 están en la pestaña <a href="#pipeline">En investigación</a>.</p>`;
   $("#res").innerHTML=h;
 }
 /* discrepancias: solo si el fármaco en conflicto aparece entre las sugerencias visibles */
@@ -2247,10 +2330,10 @@ function summary(){
   const R=lastR,c=lastC;let s=`${R.title} — ${R.tags.map(t=>t[1]).join(" · ")}\n`;
   if(R.alerts.length)s+="\nAlertas:\n"+R.alerts.map(a=>"- "+a.t.replace(/<[^>]+>/g,"")).join("\n")+"\n";
   if(R.steps.length)s+="\nPlan:\n"+R.steps.map((x,i)=>`${i+1}. ${x.replace(/<[^>]+>/g,"")}`).join("\n")+"\n";
-  ["pref","alt"].forEach(t=>{const its=R.items.filter(i=>i.tier===t);if(its.length)s+=`\n${TIERTX[t][0]}:\n`+its.map(i=>`- ${D[i.id].n} (${i.ph}; ${CHILE[D[i.id].chile][0]}): ${doseLine(i,c.dz)}`).join("\n")+"\n"});
+  ["pref","alt"].forEach(t=>{const its=R.items.filter(i=>i.tier===t);if(its.length)s+=`\n${TIERTX[t][0]}:\n`+its.map(i=>`- ${D[i.id].n} (${i.ph}; ${CHILE[chOf(i.id,c.dz)][0]}): ${doseLine(i,c.dz)}`).join("\n")+"\n"});
   const ev=R.items.filter(i=>i.tier==="evit"||i.tier==="prec");if(ev.length)s+="\nEvitar / precaución:\n"+ev.map(i=>`- ${D[i.id].n}: ${i.why.filter(w=>w.c!=="n"&&w.c!=="p").map(w=>(w.ci?"CONTRAINDICADO: ":"")+w.t).join("; ")||i.why.map(w=>w.t).join("; ")}`).join("\n")+"\n";
   if(R.fail.length)s+="\nSi falla:\n"+R.fail.map(x=>"- "+x).join("\n")+"\n";
-  s+="\nFuente: Decisión Terapéutica EII, Dr. Moisés Oropeza Hernández (ECCO 2026/2024, ACG 2025, AGA 2024–2025, Guía chilena 2026, STRIDE-III 2026). Apoyo a la decisión; no reemplaza el juicio clínico.";
+  s+="\nFuente: Decisión Terapéutica EII, Dr. Moisés Oropeza Hernández (ECCO 2026/2024, ACG 2025, AGA 2024–2025, Guía chilena 2026, PANCCO 2026, STRIDE-III 2026; versión dic 2026). Apoyo a la decisión; no reemplaza el juicio clínico.";
   return s;
 }
 
