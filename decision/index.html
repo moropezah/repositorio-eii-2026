@@ -1025,7 +1025,7 @@ fieldset.blk{box-shadow:var(--sh)}
   <p class="eyebrow">Referencias</p>
   <h2 class="sec">Fuentes</h2>
   <ol class="refs" id="refs"></ol>
-  <p class="note">Situación en Chile según datos abiertos FONASA/LRS (mayo de 2026), Protocolos LRS 2024 y registro ISP, tomada del Repositorio EII 2026. La disponibilidad comercial y las presentaciones cambian: confirmar con farmacia antes de prescribir. Las presentaciones listadas son las más habituales a nivel internacional.</p>
+  <p class="note">Situación en Chile según datos abiertos FONASA/LRS (mayo de 2026), Protocolos LRS 2024 y registro ISP, tomada del Repositorio EII 2026. Certolizumab, risankizumab y ozanimod se revisaron en los folletos del ISP en diciembre de 2026. La disponibilidad comercial y las presentaciones cambian: confirmar con farmacia antes de prescribir. Las presentaciones listadas son las más habituales a nivel internacional.</p>
 </section>
 
 <footer class="foot">Herramienta diseñada y desarrollada por el Dr. Moisés Oropeza Hernández · Residente de Gastroenterología, UANDES · Clínica Dávila / Clínica Universidad de los Andes · Versión octubre 2026. Material de apoyo docente; la decisión final corresponde al equipo tratante.</footer>
@@ -1217,7 +1217,7 @@ gol:{n:"Golimumab",cl:"tnf",via:"SC",chile:"lrs",chileTx:"Comercializado en Chil
  pres:["Pluma o jeringa 50 mg y 100 mg"],calc:w=>w?(w>=80?"200 mg → 100 mg sem 2 → 100 mg c/4 semanas (≥80 kg).":"200 mg → 100 mg sem 2 → 50 mg c/4 semanas (<80 kg)."):"Mantención según peso (corte 80 kg).",
  kin:{cu:{on:[1,4],ev:6,ext:14}},kinTx:"1–4 semanas",tdm:"Reactivo. ≥1–2,5 µg/mL (≥2,5 para cicatrización mucosa, Taxonera 2022).",
  ae:[["e","Reacción local"],["v","Psoriasis paradojal"],["s","Igual que la clase"]],preg:"Compatible (datos menores).",lact:"Compatible.",trials:"PURSUIT-SC, PURSUIT-M.",chk:["tbc_o","icc"].concat(CK_BIO)},
-czp:{n:"Certolizumab pegol",cl:"tnf",via:"SC",chile:"no",
+czp:{n:"Certolizumab pegol",cl:"tnf",via:"SC",chile:"isp",chileTx:"Registro ISP B-2227 sin LRS; el folleto incluye EC. Disponibilidad comercial por confirmar (dic 2026)",
  cu:null,ec:{ind:"400 mg semanas 0, 2 y 4",mant:"400 mg c/4 semanas",int:"400 mg c/2 semanas"},
  pres:["Jeringa 200 mg"],calc:()=>"400 mg (2 jeringas) sem 0-2-4 → c/4 semanas.",
  kin:{ec:{on:[2,6],ev:6,ext:null}},kinTx:"2–6 semanas",tdm:"Reactivo; datos limitados.",
@@ -1236,7 +1236,7 @@ ust:{n:"Ustekinumab",cl:"p40",via:"EV → SC",chile:"isp",chileTx:"Registro ISP 
  kin:{cu:{on:[2,8],ev:8,ext:16},ec:{on:[3,8],ev:8,ext:16}},kinTx:"3–8 semanas",tdm:"No recomendado de rutina. Orientativo mantención >1–4,5 µg/mL.",
  ae:[["e","Nasofaringitis, reacción local, cefalea"],["v","Infecciones respiratorias"],["s","Sin señal cardiovascular ni oncológica consistente"]],
  preg:"Compatible (datos tranquilizadores).",lact:"Compatible.",trials:"UNITI, IM-UNITI, UNIFI, SEAVUE, SEQUENCE (inferior a risankizumab post anti-TNF), STARDUST.",chk:["tbc_f"].concat(CK_BIO)},
-rzb:{n:"Risankizumab",cl:"p19",via:"EV → SC",chile:"no",
+rzb:{n:"Risankizumab",cl:"p19",via:"EV → SC",chile:"isp",chileTx:"Registro ISP B-3016 y B-3017 sin LRS; el folleto de 2024 indica solo EC. Indicación en CU sin confirmar (dic 2026)",
  cu:{ind:"1.200 mg EV semanas 0, 4 y 8",mant:"180 o 360 mg SC c/8 semanas",int:"360 mg"},ec:{ind:"600 mg EV semanas 0, 4 y 8",mant:"180 o 360 mg SC c/8 semanas (cartucho con inyector)",int:"360 mg; preferir alta dosis si carga inflamatoria alta o falla previa a anti-TNF"},
  pres:["Vial 600 mg/10 mL EV","Cartucho con inyector corporal 180 mg y 360 mg SC"],calc:()=>"EC 600 mg EV sem 0-4-8 → 360 mg SC sem 12 y c/8 semanas. CU 1.200 mg EV (2 viales).",
  kin:{cu:{on:[2,4],ev:12,ext:null},ec:{on:[2,4],ev:12,ext:null}},kinTx:"2–4 semanas",tdm:"Sin rol establecido.",
@@ -1269,7 +1269,7 @@ fil:{n:"Filgotinib",cl:"jak",via:"Oral",chile:"no",chileTx:"Aprobado por EMA en 
  pres:["Comprimidos 100 mg y 200 mg"],calc:()=>"200 mg/d; 100 mg si TFG 15–60 o ≥75 años.",
  kin:{cu:{on:[1,2],ev:10,ext:22}},kinTx:"1–2 semanas",tdm:"No aplica.",
  ae:[["e","Náuseas, cefalea"],["v","Herpes zóster (menor que otros JAK)"],["s","Igual que la clase"]],preg:"Contraindicado.",lact:"Contraindicado.",trials:"SELECTION.",chk:["tbc_o","jak_lab","lip","hep","crea","cv","rzv_o","anticon"].concat(CK_BIO)},
-oza:{n:"Ozanimod",cl:"s1p",via:"Oral",chile:"no",
+oza:{n:"Ozanimod",cl:"s1p",via:"Oral",chile:"isp",chileTx:"Registro ISP F-26279 sin LRS; el folleto de 2021 indica solo esclerosis múltiple. Indicación en CU sin confirmar (dic 2026)",
  cu:{ind:"Titulación: 0,23 mg días 1–4, 0,46 mg días 5–7",mant:"0,92 mg/d",int:"—"},ec:null,
  pres:["Cápsulas 0,23 mg y 0,46 mg (envase de inicio)","Cápsulas 0,92 mg"],calc:()=>"0,23 mg d1–4 → 0,46 mg d5–7 → 0,92 mg/d desde el día 8. Si se omite >14 días, repetir titulación.",
  kin:{cu:{on:[2,5],ev:10,ext:null}},kinTx:"2–5 semanas (titulación de 1 semana)",tdm:"No aplica.",
