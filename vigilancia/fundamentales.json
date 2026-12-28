@@ -377,7 +377,8 @@
   "pag": "2462-76",
   "autores": "Rutgeerts P, Sandborn WJ, Feagan BG et al.",
   "doi": "10.1056/NEJMoa050516",
-  "orden": 19
+  "orden": 19,
+  "aviso": "Corrección publicada en 2006"
  },
  {
   "pmid": "16472588",
@@ -510,7 +511,8 @@
   "pag": "2304-2316",
   "autores": "Jørgensen KK, Olsen IC, Goll GL et al.",
   "doi": "10.1016/S0140-6736(17)30068-5",
-  "orden": 26
+  "orden": 26,
+  "aviso": "Corrección publicada en 2017 · doi 10.1016/S0140-6736(17)31423-X"
  },
  {
   "pmid": "38788861",
@@ -605,7 +607,8 @@
   "pag": "562-572.e12",
   "autores": "Sandborn WJ, Baert F, Danese S et al.",
   "doi": "10.1053/j.gastro.2019.08.027",
-  "orden": 31
+  "orden": 31,
+  "aviso": "Corrección publicada en 2025 · doi 10.1053/j.gastro.2025.05.019"
  },
  {
   "pmid": "27959607",
@@ -700,7 +703,8 @@
   "pag": "881-897",
   "autores": "Louis E, Schreiber S, Panaccione R et al.",
   "doi": "10.1001/jama.2024.12414",
-  "orden": 36
+  "orden": 36,
+  "aviso": "Corrección publicada en 2024 · doi 10.1001/jama.2024.21794"
  },
  {
   "pmid": "37379135",
@@ -719,7 +723,8 @@
   "pag": "2444-2455",
   "autores": "D'Haens G, Dubinsky M, Kobayashi T et al.",
   "doi": "10.1056/NEJMoa2207940",
-  "orden": 37
+  "orden": 37,
+  "aviso": "Corrección publicada en 2023 · doi 10.1056/NEJMx230004"
  },
  {
   "pmid": "39581202",
@@ -738,7 +743,8 @@
   "pag": "2423-2436",
   "autores": "Ferrante M, D'Haens G, Jairath V et al.",
   "doi": "10.1016/S0140-6736(24)01762-8",
-  "orden": 38
+  "orden": 38,
+  "aviso": "Corrección publicada en 2025 · doi 10.1016/S0140-6736(25)00621-X"
  },
  {
   "pmid": "39706209",
@@ -757,7 +763,8 @@
   "pag": "33-49",
   "autores": "Rubin DT, Allegretti JR, Panés J et al.",
   "doi": "10.1016/S0140-6736(24)01927-5",
-  "orden": 39
+  "orden": 39,
+  "aviso": "Corrección publicada en 2026 · doi 10.1016/S0140-6736(26)00263-1"
  },
  {
   "pmid": "40684778",
@@ -833,7 +840,8 @@
   "pag": "2113-2128",
   "autores": "Danese S, Vermeire S, Zhou W et al.",
   "doi": "10.1016/S0140-6736(22)00581-5",
-  "orden": 43
+  "orden": 43,
+  "aviso": "Corrección publicada en 2022 · doi 10.1016/S0140-6736(22)01069-8"
  },
  {
   "pmid": "37224198",
@@ -928,7 +936,8 @@
   "pag": "1159-1171",
   "autores": "Sandborn WJ, Vermeire S, Peyrin-Biroulet L et al.",
   "doi": "10.1016/S0140-6736(23)00061-2",
-  "orden": 48
+  "orden": 48,
+  "aviso": "Corrección publicada en 2023 · doi 10.1016/S0140-6736(23)00586-X"
  },
  {
   "pmid": "31553834",
@@ -1023,7 +1032,8 @@
   "pag": "2779-2789",
   "autores": "Colombel JF, Panaccione R, Bossuyt P et al.",
   "doi": "10.1016/S0140-6736(17)32641-7",
-  "orden": 53
+  "orden": 53,
+  "aviso": "Corrección publicada en 2018 · doi 10.1016/S0140-6736(17)32909-4"
  },
  {
   "pmid": "38402895",
@@ -1042,7 +1052,8 @@
   "pag": "415-427",
   "autores": "Noor NM, Lee JC, Bond S et al.",
   "doi": "10.1016/S2468-1253(24)00034-7",
-  "orden": 54
+  "orden": 54,
+  "aviso": "Corrección publicada en 2025 · doi 10.1016/S2468-1253(25)00203-1"
  },
  {
   "pmid": "25724455",
@@ -1080,7 +1091,8 @@
   "pag": "294-306",
   "autores": "Danese S, Vermeire S, D'Haens G et al.",
   "doi": "10.1016/S2468-1253(21)00474-X",
-  "orden": 56
+  "orden": 56,
+  "aviso": "Corrección publicada en 2022 · doi 10.1016/S2468-1253(22)00055-3"
  },
  {
   "pmid": "36640794",
@@ -1156,7 +1168,8 @@
   "pag": "785-792",
   "autores": "Ponsioen CY, de Groof EJ, Eshuis EJ et al.",
   "doi": "10.1016/S2468-1253(17)30248-0",
-  "orden": 60
+  "orden": 60,
+  "aviso": "Corrección publicada en 2017 · doi 10.1016/S2468-1253(17)30301-1"
  },
  {
   "pmid": "33227283",
@@ -1385,7 +1398,8 @@
   "pag": "1397-1448",
   "autores": "Scott FI, Ananthakrishnan AN, Click B et al.",
   "doi": "10.1053/j.gastro.2025.09.038",
-  "orden": 71
+  "orden": 71,
+  "aviso": "Corrección publicada en 2026 · doi 10.1053/j.gastro.2025.12.013"
  },
  {
   "pmid": "42502002",

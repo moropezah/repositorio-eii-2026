@@ -1,0 +1,157 @@
+{
+ "nota": "Registro no equivale a stock ni a cobertura: confirmar con farmacia antes de indicar.",
+ "fuentes": [
+  "Superintendencia de Salud, Ley Ricarte Soto: https://www.superdesalud.gob.cl/tax-temas-de-orientacion/ley-ricarte-soto-6088/",
+  "ISP, folletos al profesional: https://www.ispch.gob.cl/anamed/medicamentos/informacion-al-profesional/",
+  "Repositorio EII 2026, módulo Decisión Terapéutica (datos de mayo de 2026)"
+ ],
+ "farmacos": [
+  {
+   "nombre": "Infliximab EV",
+   "busca": "infliximab",
+   "estado": "lrs",
+   "detalle": "Ley Ricarte Soto: EC grave refractaria o con fístulas perianales complejas; CU grave refractaria a corticoides hospitalizada, y CU moderada en pediatría.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Infliximab SC",
+   "busca": "(infliximab.*(subcutane|\\bsc\\b)|ct-p13 sc)",
+   "estado": "lrs",
+   "detalle": "Ley Ricarte Soto solo en EC, como cambio desde infliximab EV en remisión. No cubre CU ni perianal.",
+   "verificado": "según Decisión Terapéutica, may 2026"
+  },
+  {
+   "nombre": "Adalimumab",
+   "busca": "adalimumab",
+   "estado": "lrs",
+   "detalle": "Ley Ricarte Soto: EC grave refractaria y CU moderada inmunorrefractaria en adultos.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Golimumab",
+   "busca": "golimumab",
+   "estado": "lrs",
+   "detalle": "Ley Ricarte Soto: CU moderada inmunorrefractaria en adultos.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Certolizumab",
+   "busca": "certolizumab",
+   "estado": "isp",
+   "detalle": "Registro ISP B-2227; el folleto incluye EC. Sin Ley Ricarte Soto. Disponibilidad comercial por confirmar.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Vedolizumab",
+   "busca": "vedolizumab",
+   "estado": "isp",
+   "detalle": "Registro ISP. Sin Ley Ricarte Soto.",
+   "verificado": "según Decisión Terapéutica, may 2026"
+  },
+  {
+   "nombre": "Ustekinumab",
+   "busca": "ustekinumab",
+   "estado": "isp",
+   "detalle": "Registro ISP, con biosimilares. Sin Ley Ricarte Soto.",
+   "verificado": "según Decisión Terapéutica, may 2026"
+  },
+  {
+   "nombre": "Risankizumab",
+   "busca": "risankizumab",
+   "estado": "isp",
+   "detalle": "Registro ISP para EC (B-3016 y B-3017, enero de 2024). Indicación en CU por confirmar. Sin Ley Ricarte Soto.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Guselkumab",
+   "busca": "guselkumab",
+   "estado": "isp",
+   "detalle": "Registro ISP de 100 mg (B-2765), con indicación en psoriasis. Indicación en EII por confirmar. Sin Ley Ricarte Soto.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Mirikizumab",
+   "busca": "mirikizumab",
+   "estado": "nc",
+   "detalle": "No apareció registro ISP en la búsqueda. Confirmar antes de asumir que no está. Sin Ley Ricarte Soto.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Tofacitinib",
+   "busca": "tofacitinib",
+   "estado": "isp",
+   "detalle": "Registro ISP F-20759; el folleto incluye CU. Sin Ley Ricarte Soto para EII.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Upadacitinib",
+   "busca": "upadacitinib",
+   "estado": "isp",
+   "detalle": "Registro ISP de 15 mg (F-25516) y 30 mg (F-26556). Confirmar indicación en EII en el folleto vigente. Sin Ley Ricarte Soto para EII.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Filgotinib",
+   "busca": "filgotinib",
+   "estado": "nc",
+   "detalle": "Sin registro en Chile.",
+   "verificado": "según Decisión Terapéutica, may 2026"
+  },
+  {
+   "nombre": "Ozanimod",
+   "busca": "ozanimod",
+   "estado": "isp",
+   "detalle": "Registro ISP F-26279 (2021), con indicación en esclerosis múltiple. Indicación en CU por confirmar. Sin Ley Ricarte Soto para EII.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Etrasimod",
+   "busca": "etrasimod",
+   "estado": "nc",
+   "detalle": "No apareció registro ISP en la búsqueda. Confirmar antes de asumir que no está. Sin Ley Ricarte Soto.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Duvakitug",
+   "busca": "duvakitug",
+   "estado": "pipe",
+   "detalle": "Sin aprobación de FDA ni EMA para EII. No es opción fuera de ensayos.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Tulisokibart",
+   "busca": "tulisokibart",
+   "estado": "pipe",
+   "detalle": "Sin aprobación de FDA ni EMA para EII. No es opción fuera de ensayos.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Afimkibart",
+   "busca": "afimkibart",
+   "estado": "pipe",
+   "detalle": "Sin aprobación de FDA ni EMA para EII. No es opción fuera de ensayos.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Icotrokinra",
+   "busca": "icotrokinra",
+   "estado": "pipe",
+   "detalle": "Sin aprobación de FDA ni EMA para EII. No es opción fuera de ensayos.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Obefazimod",
+   "busca": "obefazimod",
+   "estado": "pipe",
+   "detalle": "Sin aprobación de FDA ni EMA para EII. No es opción fuera de ensayos.",
+   "verificado": "verificado dic 2026"
+  },
+  {
+   "nombre": "Olamkicept",
+   "busca": "olamkicept",
+   "estado": "pipe",
+   "detalle": "Sin aprobación de FDA ni EMA para EII. No es opción fuera de ensayos.",
+   "verificado": "verificado dic 2026"
+  }
+ ]
+}

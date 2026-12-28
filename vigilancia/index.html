@@ -184,6 +184,28 @@ textarea{width:100%;min-height:120px;resize:vertical;line-height:1.5}
 body:has(#bulk) .toast{bottom:auto;top:76px}
 @media (max-width:560px){.bulk{gap:5px;padding:8px;bottom:8px}.bulk .btn{padding:4px 8px;min-height:28px}.bulk .sp{display:none}.bulk .n{flex-basis:100%}.ml-bar .sep{display:none}}
 
+/* mini resumen, avisos y Chile */
+.mini{font-size:.86rem;color:var(--fg-2);margin:0 0 7px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.res3{display:flex;flex-direction:column;gap:10px;margin:0}
+.res3 dt{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg-3)}
+.res3 dd{margin:2px 0 0;font-size:.92rem}
+.res3 .ojo{border-left:3px solid var(--ambar);padding-left:10px} .res3 .ojo dt{color:var(--ambar)}
+.rel{font-size:.86rem;color:var(--fg-2);border-left:3px solid var(--marino);padding-left:10px;margin:0}
+.rel b{color:var(--marino)}
+.corr{font-size:.84rem;padding:8px 11px;border-radius:9px;border:1px solid color-mix(in srgb,var(--rojo) 45%,transparent);background:color-mix(in srgb,var(--rojo) 7%,var(--panel))}
+.corr b{color:var(--rojo)}
+.chip.corr-c{color:var(--rojo);border-color:color-mix(in srgb,var(--rojo) 50%,transparent)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.chile{display:flex;flex-direction:column;gap:7px;font-size:.84rem}
+.chile .f{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:baseline}
+.chile .f span:last-child{color:var(--fg-2)}
+.chip.lrs{color:var(--verde);border-color:color-mix(in srgb,var(--verde) 50%,transparent)}
+.chip.isp{color:var(--marino);border-color:color-mix(in srgb,var(--marino) 45%,transparent)}
+.pie-n{font-size:.74rem;color:var(--fg-3);margin:6px 0 0}
+.mes-l{display:flex;flex-direction:column;gap:12px;padding:16px 18px;margin-bottom:14px}
+.mes-i{border-bottom:1px solid var(--line);padding-bottom:11px} .mes-i:last-child{border-bottom:0;padding-bottom:0}
+.mes-i h3{font-size:1rem;cursor:pointer} .mes-i .meta{font-size:.76rem;color:var(--fg-3);margin:2px 0 5px} .mes-i p{margin:0 0 4px;font-size:.9rem}
+@media print{.top,.foot,.acts,.toast,.no-print,#drawerWrap{display:none!important} body{background:#fff;color:#000;font-size:11pt} main{max-width:none;padding:0} .panel{box-shadow:none;border-color:#ccc;background:#fff} .mes-i,.card,.kpi{break-inside:avoid}}
 /* tendencias */
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
 .chart{padding:16px 18px}
@@ -259,6 +281,7 @@ dialog input{width:100%}
     <a class="brand" href="#semana"><span class="dot">Ev</span><span>Vigilancia EII<small>PubMed · semana a semana</small></span></a>
     <nav class="tabs" aria-label="Secciones">
       <a href="#semana" data-v="semana">Semana</a>
+      <a href="#mes" data-v="mes">Mes</a>
       <a href="#fundamentales" data-v="fundamentales">Fundamentales</a>
       <a href="#explorar" data-v="explorar">Explorar</a>
       <a href="#lectura" data-v="lectura">Mi lectura</a>
@@ -350,13 +373,15 @@ function normalizar(d){
     const p = parseFloat(o.puntaje);
     o.puntaje = isFinite(p) ? p : (PTS_NIVEL[o.nivel]||0) + (PTS_TIPO[o.tipo]||0) + (parseFloat(o.ajuste)||0);
     o.ingreso = o.ingreso || "";
+    ["hicieron","encontraron","ojo","relacion","aviso"].forEach(k => { o[k] = String(o[k]||"").trim(); });
+    o.temas = Array.isArray(o.etiquetas) ? o.etiquetas : String(o.etiquetas||"").split(",").map(x=>x.trim()).filter(Boolean);
     o.anio = (String(o.fecha).match(/\d{4}/)||[""])[0];
     o.mes = mesDe(o.epub) || mesDe(o.fecha);
     o.orden = o.epub || isoDeFecha(o.fecha);
     return o;
   }).filter(r => r.pmid);
   const porDoi = {}; reg.forEach(r => { if (r.doi) porDoi[r.doi.toLowerCase()] = r; });
-  const lect = (d.lectura||[]).map(l => Object.assign({}, l, {reg: porDoi[String(l.doi||"").toLowerCase()] || null}));
+  const lect = (d.lectura||[]).map(l => Object.assign({}, l, {reg: porDoi[String(l.doi||"").toLowerCase()] || (!l.doi && reg.find(r => !r.doi && r.ingreso===l.semana && r.area===l.area && r.lectura==="Sí")) || null}));
   return {registro:reg, lectura:lect, bitacora:d.bitacora||[], marcas:d.marcas||{}, actualizado:d.actualizado||"", respaldo:!!d.respaldo};
 }
 function mesDe(s){const m=String(s||"").match(/^(\d{4})-(\d{2})/);return m?`${m[1]}-${m[2]}`:"";}
@@ -395,6 +420,19 @@ async function cargar(){
   return await fetchJSON("datos-respaldo.json?t=" + Date.now());
 }
 
+/* Si el script del Sheet todavía no entrega los resúmenes, se completan con la copia del repositorio. */
+async function completar(d){
+  if (d.respaldo || (d.registro||[]).some(r => r.hicieron)) return d;
+  try{
+    const b = await fetchJSON("datos-respaldo.json"), m = {};
+    (b.registro||[]).forEach(r => { m[r.pmid] = r; });
+    SIN_RESUMENES = true;
+    d.registro = (d.registro||[]).map(r => { const x = m[String(r.pmid||"").replace(/\D/g,"")]; return x ? Object.assign({}, r, {hicieron:x.hicieron, encontraron:x.encontraron, ojo:x.ojo, relacion:x.relacion, etiquetas:x.etiquetas, aviso:x.aviso}) : r; });
+    d.lectura = (d.lectura||[]).concat((b.lectura||[]).filter(x => !x.doi && !(d.lectura||[]).some(y => y.estudio===x.estudio)));
+  }catch(e){}
+  return d;
+}
+let SIN_RESUMENES = false;
 function setSync(cls, txt, why){ const el=$("#sync"); el.className="sync "+(cls||""); el.textContent=txt; el.title=why||""; }
 function estadoFuente(){
   const n = Object.keys(PEND).length;
@@ -539,11 +577,36 @@ function botonesMarca(pmid){
     <button class="btn star ${m.destacado?"sel":""}" data-act="star" data-pmid="${pmid}" aria-label="Destacar"${dis}>${m.destacado?"★":"☆"}</button>
     <button class="btn" data-act="nota" data-pmid="${pmid}"${dis}>✎ Nota</button>`;
 }
+function avisoHTML(a){
+  if (!a) return "";
+  const doi = (a.match(/10\.\d{4,}\/[^\s·]+/)||[""])[0], txt = a.replace(/\s*·\s*doi[^·]*/i,"").replace(/\s*·\s*detectada.*$/i,"").trim();
+  return `<div class="corr"><b>⚠ ${esc(txt)}.</b> Revísala antes de citar o aplicar el artículo.${doi?` <a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">Ver corrección ↗</a>`:""}</div>`;
+}
+const relHTML = r => r && r.relacion ? `<p class="rel"><b>Con lo previo:</b> ${esc(r.relacion)}</p>` : "";
+const tieneResumen = r => r.encontraron && !/^Sin resumen/.test(r.encontraron);
+function resumenHTML(r){
+  if (!r.hicieron) return "";
+  return `<div><div class="eyebrow">Resumen</div><dl class="res3"><div><dt>Qué hicieron</dt><dd>${esc(r.hicieron)}</dd></div>
+    ${r.encontraron?`<div><dt>Qué encontraron</dt><dd>${esc(r.encontraron)}</dd></div>`:""}${r.ojo?`<div class="ojo"><dt>Ojo con</dt><dd>${esc(r.ojo)}</dd></div>`:""}</dl>
+    <p class="pie-n">Hecho a partir del abstract de PubMed. «Ojo con» es lectura crítica del abstract, no del texto completo.</p></div>`;
+}
+const temasHTML = r => (r.temas||[]).length ? `<div class="tags">${r.temas.map(t=>`<button class="tg" data-tema="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : "";
+/* Disponibilidad en Chile: farmacos-chile.json */
+let CHILE = null;
+const CH_LAB = {lrs:["Ley Ricarte Soto","lrs"], isp:["Registro ISP","isp"], nc:["Por confirmar",""], pipe:["En investigación","pipe"]};
+function chileHTML(txt){
+  if (!CHILE) return "";
+  const t = norm(txt), fs = CHILE.farmacos.filter(f => new RegExp(f.busca,"i").test(t));
+  if (!fs.length) return "";
+  return `<div><div class="eyebrow">En Chile</div><div class="panel chile" style="padding:11px 13px;box-shadow:none">${fs.map(f=>{ const [l,c]=CH_LAB[f.estado]||["",""];
+    return `<div class="f"><span><b>${esc(f.nombre)}</b> <span class="chip ${c}">${l}</span></span><span style="grid-column:1/-1">${esc(f.detalle)} <span style="color:var(--fg-3)">(${esc(f.verificado)})</span></span></div>`; }).join("")}</div>
+    <p class="pie-n">${esc(CHILE.nota)}</p></div>`;
+}
 function notaDe(pmid){ const n = pmid && marca(pmid).nota; return n ? `<div class="nota-v"><b>Nota</b>${esc(n)}</div>` : ""; }
 
 /* ───────── Vistas ───────── */
 let VISTA = "semana", SEMANA = null;
-const F = {q:"", areas:new Set(), tipos:new Set(), niveles:new Set(), ingreso:"", ped:"", pipe:false, min:0, estado:"", orden:"puntaje", n:40};
+const F = {q:"", areas:new Set(), tipos:new Set(), niveles:new Set(), ingreso:"", ped:"", pipe:false, min:0, estado:"", tema:"", orden:"puntaje", n:40};
 const SEL = new Set();
 let FILTROS_ABIERTOS = false;
 let ML = "Todos";
@@ -553,7 +616,7 @@ function render(){
   if (!DATA) return;
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v===VISTA ? "true":"false"));
   const app = $("#app");
-  app.innerHTML = ({semana:vSemana, fundamentales:vFundamentales, explorar:vExplorar, lectura:vLectura, tendencias:vTendencias, acerca:vAcerca}[VISTA]||vSemana)();
+  app.innerHTML = ({semana:vSemana, mes:vMes, fundamentales:vFundamentales, explorar:vExplorar, lectura:vLectura, tendencias:vTendencias, acerca:vAcerca}[VISTA]||vSemana)();
   if (VISTA==="tendencias") pintarGraficos();
 }
 
@@ -563,7 +626,7 @@ function semanas(){
 }
 
 function avisoRespaldo(){
-  if (fuente==="respaldo") return `<div class="panel aviso"><b>Vista previa con datos de respaldo (16 oct 2026).</b> Cuando la app quede conectada al Sheet mediante Apps Script, mostrará lo que agregue cada búsqueda semanal y permitirá marcar y anotar. Instrucciones en <a href="#acerca">Acerca</a>.</div>`;
+  if (fuente==="respaldo") return `<div class="panel aviso"><b>Copia de respaldo del 28 dic 2026.</b> Cuando la app quede conectada al Sheet mediante Apps Script, mostrará lo que agregue cada búsqueda semanal y permitirá marcar y anotar. Instrucciones en <a href="#acerca">Acerca</a>.</div>`;
   if (fuente==="cache") return `<div class="panel aviso">Sin conexión con el Sheet: se muestran los últimos datos guardados en este dispositivo.</div>`;
   return "";
 }
@@ -588,6 +651,9 @@ function vSemana(){
     <div class="panel kpi"><div class="v num">${cuenta("Metaanálisis/RS")}</div><div class="l">metaanálisis y RS</div></div>
     <div class="panel kpi"><div class="v num">${pipe}</div><div class="l">pipeline (no aprobados)</div></div>
   </div>`;
+  const fSem = (SEMANA.match(/\d{4}-\d{2}-\d{2}/)||[""])[0];
+  const corr = fSem ? DATA.registro.filter(r => r.aviso.includes("detectada "+fSem)) : [];
+  if (corr.length) h += `<div class="panel aviso" style="border-left-color:var(--rojo)"><b>⚠ ${corr.length===1?"Un artículo que ya tenías tiene":corr.length+" artículos que ya tenías tienen"} una corrección publicada:</b> ${corr.map(r=>`<a href="#" data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo.replace(/\.$/,""))}</a>`).join(" · ")}</div>`;
   if (!lect.length) h += `<div class="panel vacio">Esta semana no hay lectura imprescindible. Lo que entró al registro está más abajo.</div>`;
   for (const [g, nombre] of grupos){
     const ls_ = lect.filter(l => grupoArea(l.area)===g); if (!ls_.length) continue;
@@ -600,6 +666,7 @@ function vSemana(){
         <div class="meta">${esc(l.revista)}${r?` · ${esc(r.anio)} · ${esc(r.autores)}`:""}</div>
         <p class="hall">${esc(l.hallazgo)}</p>
         <div class="cambia ${claseCambia(l.cambia)}"><b>${esc(cb)}</b><span>${esc(ct)}</span></div>
+        ${relHTML(r)}${r?avisoHTML(r.aviso):""}
         ${notaDe(pm)}
         <div class="acts">
           ${l.doi?`<a class="btn prim" href="https://doi.org/${esc(l.doi)}" target="_blank" rel="noopener">Abrir artículo ↗</a>`:""}
@@ -625,6 +692,7 @@ function filtrar(){
     if (F.ped==="si" && r.ped!=="Sí") return false;
     if (F.ped==="no" && r.ped==="Sí") return false;
     if (F.pipe && !r.fase) return false;
+    if (F.tema==="__corr" ? !r.aviso : F.tema && !r.temas.includes(F.tema)) return false;
     if (r.puntaje < F.min) return false;
     if (F.estado){ const m = marca(r.pmid);
       if (F.estado==="sin" && (m.estado||m.destacado)) return false;
@@ -632,7 +700,7 @@ function filtrar(){
       if (F.estado==="Leído" && m.estado!=="Leído") return false;
       if (F.estado==="star" && !m.destacado) return false;
       if (F.estado==="nota" && !m.nota) return false; }
-    if (q){ const t = (r.titulo+" "+r.revista+" "+r.autores+" "+r.pmid+" "+r.doi).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+    if (q){ const t = [r.titulo,r.revista,r.autores,r.pmid,r.doi,r.hicieron,r.encontraron,r.ojo,r.relacion,r.temas.join(" ")].join(" ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
       if (!q.split(/\s+/).every(w => t.includes(w))) return false; }
     return true;
   }).sort((a,b) => F.orden==="fecha" ? String(b.orden).localeCompare(String(a.orden)) || b.puntaje-a.puntaje
@@ -648,10 +716,12 @@ function itemHTML(r, conCheck){
     </div>
     <div><div class="t">${esc(r.titulo)}</div>
       <div class="m">${esc(r.revista)} · ${esc(r.fecha||r.anio)} · ${esc(r.autores)}</div>
-      <div class="row">${chipsDe(r)}<span class="mk">${indicadorMarca(r.pmid)}</span></div>
+      ${tieneResumen(r)?`<p class="mini">${esc(r.encontraron)}</p>`:""}
+      <div class="row">${chipsDe(r)}${r.aviso?`<span class="chip corr-c">⚠ Corrección</span>`:""}<span class="mk">${indicadorMarca(r.pmid)}</span></div>
     </div></div>`;
 }
 
+function listaTemas(){ const m = new Map(); DATA.registro.forEach(r=>r.temas.forEach(t=>m.set(t,(m.get(t)||0)+1))); return [...m].sort((a,b)=>a[0].localeCompare(b[0],"es")); }
 function vExplorar(){
   const res = filtrar(), lista = semanas();
   const tg = (set, val, lab) => `<button class="tg" data-tg="${set}" data-val="${esc(val)}" aria-pressed="${F[set].has(val)}">${esc(lab||val)}</button>`;
@@ -659,8 +729,9 @@ function vExplorar(){
     <button class="btn filtro-movil" id="btnFiltros">☰ Filtros</button></div>
   <div class="explorar">
     <aside class="panel filtros${FILTROS_ABIERTOS?" open":""}" id="panelFiltros">
-      <h3>Buscar</h3><input type="search" id="q" placeholder="Título, revista, autor, PMID…" value="${esc(F.q)}" enterkeyhint="search" autocomplete="off"><div class="q-aviso" id="q-aviso" aria-live="polite"></div>
+      <h3>Buscar</h3><input type="search" id="q" placeholder="Título, fármaco, tema, autor, PMID…" value="${esc(F.q)}" enterkeyhint="search" autocomplete="off"><div class="q-aviso" id="q-aviso" aria-live="polite"></div>
       <h3>Área</h3><div class="toggles">${AREAS.map(a=>tg("areas",a)).join("")}</div>
+      <h3>Tema</h3><select id="fTema"><option value="">Todos los temas</option>${listaTemas().map(([k,n])=>`<option value="${esc(k)}" ${F.tema===k?"selected":""}>${esc(k)} · ${n}</option>`).join("")}<option value="__corr" ${F.tema==="__corr"?"selected":""}>⚠ Con corrección publicada</option></select>
       <h3>Tipo de estudio</h3><div class="toggles">${TIPOS.map(t=>tg("tipos",t,t.replace("ECA – análisis secundario","ECA secundario"))).join("")}</div>
       <h3>Nivel de revista</h3><div class="toggles">${["1","2","3"].map(n=>tg("niveles",n,"Nivel "+n)).join("")}</div>
       <h3>Ingreso</h3><select id="fIngreso"><option value="">Todas las semanas</option>${lista.map(s=>`<option value="${esc(s)}" ${F.ingreso===s?"selected":""}>${esc(etiquetaSemana(s).t)}</option>`).join("")}</select>
@@ -726,7 +797,7 @@ function vFundamentales(){
     for (const f of grupo){
       const k = KF(f), sel = FSEL.has(k);
       h += `<article class="panel card a-${esc(f.area)}${FSELMODO&&sel?" selc":""}" data-fcard="${esc(k)}">
-        <div class="chips"><span class="chip a-${esc(f.area)}">${esc(f.area)}</span><span class="chip">${esc(f.diseno)}</span><span class="mk">${indicadorMarca(k)}${FSELMODO?`<input type="checkbox" class="ck" data-fsel="${esc(k)}" ${sel?"checked":""} aria-label="Seleccionar ${esc(f.estudio)}">`:""}</span></div>
+        <div class="chips"><span class="chip a-${esc(f.area)}">${esc(f.area)}</span><span class="chip">${esc(f.diseno)}</span>${f.aviso?`<span class="chip corr-c">⚠ Corrección</span>`:""}<span class="mk">${indicadorMarca(k)}${FSELMODO?`<input type="checkbox" class="ck" data-fsel="${esc(k)}" ${sel?"checked":""} aria-label="Seleccionar ${esc(f.estudio)}">`:""}</span></div>
         <h3>${esc(f.estudio)}</h3>
         <div class="meta">${esc(f.farmaco)} · ${esc(f.revista)} ${esc(f.anio)} · ${esc(f.autores)}</div>
         <p class="hall">${esc(f.hallazgo)}</p>
@@ -754,13 +825,21 @@ function bulkHTML(res){
     <button class="btn" id="fSelFin">Listo</button></div>`;
 }
 function refrescarBulk(){ const b=$("#bulk"); if (b) b.outerHTML = bulkHTML(filtrarFund()); }
+/* Artículos del registro cuya relación menciona este fundamental. */
+function citadoPor(f){
+  const n = norm(f.estudio), claves = n.split(/ y | e |, /).map(x=>x.trim()).filter(x=>x.length>4);
+  const rs = DATA.registro.filter(r => { const t = norm(r.relacion); return t && claves.some(c => new RegExp("(^|[^a-z0-9-])"+c.replace(/[^a-z0-9 -]/g,".")+"($|[^a-z0-9-])").test(t)); }).slice(0,8);
+  return rs.length ? `<div><div class="eyebrow">Artículos relacionados del registro</div><ul style="margin:0;padding-left:18px;font-size:.86rem">${rs.map(r=>`<li><a href="#" data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo)}</a></li>`).join("")}</ul></div>` : "";
+}
 function abrirFichaFund(f){
   $("#dChips").innerHTML = `<span class="chip a-${esc(f.area)}">${esc(f.area)}</span><span class="chip">${esc(f.categoria)}</span>`;
   $("#dBody").innerHTML = `<div class="eyebrow">${esc(f.estudio)}</div><h2 id="dTitulo">${esc(f.titulo)}</h2>
     <dl class="dl"><dt>Revista</dt><dd>${esc(f.revista)} ${esc(f.anio)}${f.vol?`;${esc(f.vol)}`:""}${f.pag?`:${esc(f.pag)}`:""}</dd><dt>Autores</dt><dd>${esc(f.autores)||"—"}</dd>
       <dt>Diseño</dt><dd>${esc(f.diseno)}</dd><dt>Tema</dt><dd>${esc(f.farmaco)}</dd><dt>Identificadores</dt><dd>${f.pmid?`PMID ${esc(f.pmid)}`:"Aún sin PMID (publicación en línea)"}${f.doi?` · DOI ${esc(f.doi)}`:""}</dd></dl>
+    ${avisoHTML(f.aviso)}
     <div><div class="eyebrow">Hallazgo clave</div><p style="margin:0">${esc(f.hallazgo)}</p></div>
     <div class="cambia si" style="border-left-color:var(--marino)"><b style="color:var(--marino)">Por qué importa</b><span>${esc(f.importa)}</span></div>
+    ${citadoPor(f)}${chileHTML(f.farmaco)}
     <div class="acts">${f.doi?`<a class="btn prim" href="https://doi.org/${esc(f.doi)}" target="_blank" rel="noopener">Abrir artículo ↗</a>`:""}${f.pmid?`<a class="btn" href="https://pubmed.ncbi.nlm.nih.gov/${esc(f.pmid)}/" target="_blank" rel="noopener">PubMed ↗</a>`:""}</div>
     <div><div class="eyebrow">Mi lectura</div><div class="acts">${botonesMarca(KF(f))}</div>${notaDe(KF(f))}${f.pmid?"":`<p style="font-size:.76rem;color:var(--fg-3);margin:6px 0 0">Aún sin PMID: las marcas de este artículo quedan en este dispositivo.</p>`}</div>
     <div><div class="eyebrow">Cita (Vancouver)</div><div class="cita">${esc(vancouverFund(f))}</div>
@@ -797,6 +876,42 @@ function vLectura(){
   else h += `<div class="lista">${lista.map(r => itemHTML(r).replace(/<\/div><\/div>$/, `${notaDe(r.pmid)}</div></div>`)).join("")}</div>`;
   if (lista.length) h += `<p style="margin-top:14px"><button class="btn" id="citarML">Copiar las ${lista.length} citas de «${ML}»</button></p>`;
   return h;
+}
+
+/* ───────── Resumen del mes ───────── */
+let MES = null;
+const mesDeIngreso = s => (String(s).match(/^Semana (\d{4}-\d{2})/)||["",""])[1];
+function meses(){ return [...new Set(DATA.registro.map(r=>mesDeIngreso(r.ingreso)).filter(Boolean))].sort().reverse(); }
+function datosMes(){
+  const reg = DATA.registro.filter(r=>mesDeIngreso(r.ingreso)===MES), lect = DATA.lectura.filter(l=>mesDeIngreso(l.semana)===MES);
+  const ya = new Set(lect.map(l=>l.reg&&l.reg.pmid).filter(Boolean));
+  const grupos = [["CU","Colitis ulcerosa"],["EC","Enfermedad de Crohn"],["T","Transversal (EII, CEP, reservorio)"]].map(([g,n]) =>
+    [n, reg.filter(r=>grupoArea(r.area)===g && !ya.has(r.pmid) && tieneResumen(r)).sort((a,b)=>b.puntaje-a.puntaje||String(b.orden).localeCompare(String(a.orden))).slice(0,5)]).filter(x=>x[1].length);
+  const corr = DATA.registro.filter(r=>(r.aviso.match(/detectada (\d{4}-\d{2})/)||["",""])[1]===MES);
+  const sem = new Set(reg.map(r=>r.ingreso)).size;
+  return {reg, lect, grupos, corr, sem};
+}
+function vMes(){
+  const ms = meses(); if (!ms.length) return `<div class="panel vacio">Aún no hay semanas cargadas.</div>`;
+  if (!MES || !ms.includes(MES)) MES = ms[0];
+  const {reg,lect,grupos,corr,sem} = datosMes(), nec = reg.filter(r=>/^ECA/.test(r.tipo)).length;
+  let h = avisoRespaldo() + `<div class="view-h"><div class="grow"><div class="eyebrow">Resumen del mes</div><h1>EII · ${esc(etiquetaMes(MES))}</h1><p>Lo que entró en las ${sem} búsquedas de los lunes de este mes. Lectura obligatoria completa y los 5 de mayor puntaje por área.</p></div>
+    <div class="no-print" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><select id="selMes" aria-label="Mes">${ms.map(m=>`<option value="${m}" ${m===MES?"selected":""}>${esc(etiquetaMes(m))}</option>`).join("")}</select>
+      <button class="btn" id="mesCopiar">Copiar texto</button><button class="btn prim" id="mesPrint">Imprimir o PDF</button></div></div>
+  <div class="kpis"><div class="panel kpi"><div class="v num">${reg.length}</div><div class="l">artículos nuevos</div></div><div class="panel kpi"><div class="v num">${lect.length}</div><div class="l">de lectura obligatoria</div></div>
+    <div class="panel kpi"><div class="v num">${nec}</div><div class="l">ensayos aleatorizados</div></div><div class="panel kpi"><div class="v num">${corr.length}</div><div class="l">correcciones detectadas</div></div></div>`;
+  if (corr.length) h += `<div class="grupo"><h2>Correcciones</h2></div><div class="panel mes-l">${corr.map(r=>`<div class="mes-i"><h3 data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo)}</h3>${avisoHTML(r.aviso)}</div>`).join("")}</div>`;
+  h += `<div class="grupo"><h2>Lectura obligatoria</h2></div>` + (lect.length ? `<div class="panel mes-l">${lect.map(l=>{ const [a,b]=partirCambia(l.cambia); return `<div class="mes-i"><h3 ${l.reg?`data-act="detalle" data-pmid="${l.reg.pmid}"`:""}>${esc(l.estudio)}</h3><div class="meta">${esc(l.area)} · ${esc(l.revista)} · ${esc(l.tipo)}</div><p>${esc(l.reg&&tieneResumen(l.reg)?l.reg.encontraron:l.hallazgo)}</p><p><b>¿Cambia la práctica? ${esc(a)}.</b> ${esc(b)}</p>${relHTML(l.reg)}</div>`; }).join("")}</div>` : `<div class="panel vacio">Este mes no hubo lectura imprescindible.</div>`);
+  for (const [n,rs] of grupos) h += `<div class="grupo"><h2>${n}</h2></div><div class="panel mes-l">${rs.map(r=>`<div class="mes-i"><h3 data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo)}</h3><div class="meta">${esc(r.revista)} · ${esc(r.tipo)} · puntaje ${r.puntaje}</div><p>${esc(r.encontraron)}</p>${r.ojo?`<p style="color:var(--fg-2)"><b>Ojo con:</b> ${esc(r.ojo)}</p>`:""}</div>`).join("")}</div>`;
+  return h + `<p class="pie-n">Fuente: PubMed. Resúmenes hechos a partir del abstract; no reemplazan el texto completo.</p>`;
+}
+function textoMes(){
+  const {lect,grupos,corr,reg} = datosMes(), L = [`EII · ${etiquetaMes(MES)} (${reg.length} artículos nuevos, PubMed)`, ""];
+  if (corr.length){ L.push("CORRECCIONES"); corr.forEach(r=>L.push(`- ${r.titulo} ${r.aviso.replace(/ · detectada.*/,"")}`)); L.push(""); }
+  L.push("LECTURA OBLIGATORIA"); if (!lect.length) L.push("Sin lectura imprescindible este mes.");
+  lect.forEach(l=>L.push(`- ${l.estudio} (${l.revista}, ${l.tipo}). ${l.reg&&tieneResumen(l.reg)?l.reg.encontraron:l.hallazgo} ¿Cambia la práctica? ${l.cambia}${l.doi?` https://doi.org/${l.doi}`:""}`));
+  grupos.forEach(([n,rs])=>{ L.push("", n.toUpperCase()); rs.forEach(r=>L.push(`- ${r.titulo} ${r.encontraron}${r.ojo?` Ojo con: ${r.ojo}`:""}${r.doi?` https://doi.org/${r.doi}`:""}`)); });
+  return L.join("\n");
 }
 
 /* ───────── Tendencias ───────── */
@@ -879,13 +994,17 @@ function vAcerca(){
       <li><b>Puntaje</b> = nivel de revista (1 → 4, 2 → 3, 3 → 1) + tipo (guía/consenso 5, ECA 4, MA/RS 4, ECA secundario 3, cohorte 2, revisión 1) + ajuste (−3 preclínico; +1 fase 3, multicéntrico o doble ciego; +1 guía de sociedad de referencia; −1 consenso regional en revista de nivel 3; +1 cohorte multicéntrica o poblacional). Entra al registro con ≥6 (todo lo de nivel 1 sobre EII).</li>
       <li><b>Lectura obligatoria</b>: máximo 3 por semana y solo lo imprescindible (puntaje ≥7, o un ensayo o metaanálisis de ensayos de nivel 1–2 que cambie una conducta); una semana puede quedar en 0. Con el hallazgo tomado del resumen y si cambia la práctica (Sí / No / Aún no / Por evaluar).</li>
       <li>El <b>pipeline</b> (fármacos no aprobados) se marca aparte y nunca se presenta como estándar de manejo.</li>
+      <li><b>Resumen</b>: qué hicieron, qué encontraron y «ojo con», en tres líneas, a partir del abstract de PubMed. <b>Con lo previo</b> conecta el artículo con los Fundamentales o con otro del registro.</li>
+      <li><b>Correcciones</b>: cada lunes se buscan erratas, retractaciones y expresiones de preocupación de lo ya guardado. Si aparece una, el artículo queda marcado con ⚠.</li>
+      <li><b>En Chile</b>: registro en el Instituto de Salud Pública (ISP) y cobertura de la Ley Ricarte Soto por fármaco, con la fecha en que se verificó.</li>
       <li><b>Fundamentales</b>: colección curada fija (no la toca la búsqueda semanal) con los artículos históricos, pivotales, head-to-head, de estrategia y las guías vigentes. Citas verificadas en PubMed; vive en <code>vigilancia/fundamentales.json</code>. Se marcan igual que los semanales y con «☐ Seleccionar» se marcan o citan varios a la vez.</li>
       <li><b>Mi lectura</b>: sin clave, las marcas y notas quedan en este dispositivo; con la clave del autor se guardan en el Sheet (los artículos aún sin PMID quedan siempre en el dispositivo).</li></ul></div>
     <div class="panel"><h2>Estado de los datos</h2>
-      <dl class="dl"><dt>Fuente</dt><dd>${fuente==="sheet"?"Sheet en vivo (Apps Script)":fuente==="cache"?"Copia guardada en este dispositivo":"Datos de respaldo del 16 oct 2026"}</dd>
+      <dl class="dl"><dt>Fuente</dt><dd>${fuente==="sheet"?"Sheet en vivo (Apps Script)":fuente==="cache"?"Copia guardada en este dispositivo":"Copia de respaldo del 28 dic 2026"}</dd>
       <dt>Leído</dt><dd>${esc(fmtFechaHora(DATA.actualizado))}</dd>
       <dt>Registro</dt><dd>${DATA.registro.length} artículos · ${DATA.lectura.length} de lectura obligatoria</dd>
       ${b?`<dt>Última búsqueda</dt><dd>${esc(b.fecha)} · ${esc(b.ventana)} · ${esc(b.agregados)} agregados</dd>`:""}
+      <dt>Resúmenes</dt><dd>${SIN_RESUMENES?"Copia del repositorio (28 dic 2026). Falta actualizar el script del Sheet para ver los nuevos":"Al día con la fuente"}</dd>
       <dt>Mis marcas</dt><dd>${editor()?"Modo edición: se guardan en el Sheet":"Se guardan en este dispositivo"}</dd></dl>
       <p style="margin-top:12px"><a class="btn" href="${SHEET_URL}" target="_blank" rel="noopener">Abrir el Sheet ↗</a> <span style="font-size:.78rem;color:var(--fg-3)">(solo con permiso del autor)</span></p></div>
     <div class="panel"><h2>Conexión con el Sheet</h2>
@@ -907,11 +1026,14 @@ function abrirFicha(pmid){
   const l = DATA.lectura.find(x=>x.reg && x.reg.pmid===pmid), m = marca(pmid);
   $("#dChips").innerHTML = chipsDe(r);
   $("#dBody").innerHTML = `<h2 id="dTitulo">${esc(r.titulo)}</h2>
+    ${avisoHTML(r.aviso)}${resumenHTML(r)}${relHTML(r)}
     <dl class="dl"><dt>Revista</dt><dd>${esc(r.revista)} · nivel ${esc(r.nivel)}</dd><dt>Autores</dt><dd>${esc(r.autores)||"—"}</dd>
       <dt>Fechas</dt><dd>${r.epub?`e-pub ${esc(r.epub)} · `:""}revista ${esc(r.fecha)}</dd><dt>Puntaje</dt><dd class="num">${r.puntaje} <span style="color:var(--fg-3)">(nivel ${PTS_NIVEL[r.nivel]||0} + tipo ${PTS_TIPO[r.tipo]||0} + ajuste ${r.ajuste||0})</span></dd>
       <dt>Ingreso</dt><dd>${esc(etiquetaSemana(r.ingreso).t)}</dd><dt>Identificadores</dt><dd>PMID ${esc(r.pmid)}${r.doi?` · DOI ${esc(r.doi)}`:""}</dd></dl>
     ${l?`<div><div class="eyebrow">Lectura obligatoria</div><p style="margin:0 0 8px">${esc(l.hallazgo)}</p><div class="cambia ${claseCambia(l.cambia)}"><b>${esc(partirCambia(l.cambia)[0])}</b><span>${esc(partirCambia(l.cambia)[1])}</span></div></div>`:
       (r.cambia?`<div class="cambia ${claseCambia(r.cambia)}"><b>${esc(partirCambia(r.cambia)[0])}</b><span>${esc(partirCambia(r.cambia)[1])}</span></div>`:"")}
+    ${temasHTML(r)}
+    ${chileHTML(r.titulo+" "+r.hicieron+" "+r.encontraron)}
     <div class="acts">${r.doi?`<a class="btn prim" href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">Abrir artículo ↗</a>`:""}<a class="btn" href="https://pubmed.ncbi.nlm.nih.gov/${esc(r.pmid)}/" target="_blank" rel="noopener">PubMed ↗</a></div>
     <div><div class="eyebrow">Mi lectura</div><div class="acts">${botonesMarca(pmid)}</div>${notaDe(pmid)}</div>
     <div><div class="eyebrow">Cita (Vancouver)</div><div class="cita" id="citaTxt">${esc(vancouver(r))}</div>
@@ -958,6 +1080,8 @@ document.addEventListener("change", e => {
   if (id==="selSemana"){ SEMANA=e.target.value; render(); scrollTo(0,0); }
   else if (id==="fIngreso"){ F.ingreso=e.target.value; F.n=40; render(); }
   else if (id==="fPed"){ F.ped=e.target.value; F.n=40; render(); }
+  else if (id==="fTema"){ F.tema=e.target.value; F.n=40; render(); }
+  else if (id==="selMes"){ MES=e.target.value; render(); }
   else if (id==="fEstado"){ F.estado=e.target.value; F.n=40; render(); }
   else if (id==="fOrden"){ F.orden=e.target.value; render(); }
   else if (id==="fPipe"){ F.pipe=e.target.checked; F.n=40; render(); }
@@ -980,13 +1104,15 @@ document.addEventListener("click", e => {
     toast(a==="quitar" ? `${n} quitado${pl} de Mi lectura${conNota?` (se conserva${conNota===1?" la nota":"n las notas"})`:""}` : `${n} ${a==="porleer"?`marcado${pl} «Por leer»`:a==="leido"?`marcado${pl} como leído${pl}`:`destacado${pl}`} · ver en Mi lectura`);
     return; }
   const id = e.target.id;
-  if (id==="limpiar"){ Object.assign(F,{q:"",ingreso:"",ped:"",pipe:false,min:0,estado:"",n:40}); F.areas.clear(); F.tipos.clear(); F.niveles.clear(); render(); }
+  if (id==="limpiar"){ Object.assign(F,{q:"",ingreso:"",ped:"",pipe:false,min:0,estado:"",tema:"",n:40}); F.areas.clear(); F.tipos.clear(); F.niveles.clear(); render(); }
   else if (id==="verMas"){ F.n+=40; render(); }
   else if (id==="selTodos"){ filtrar().slice(0,F.n).forEach(r=>SEL.add(r.pmid)); render(); }
   else if (id==="citar"){ const txt=[...SEL].map(p=>DATA.registro.find(r=>r.pmid===p)).filter(Boolean).map((r,i)=>`${i+1}. ${vancouver(r)}`).join("\n"); copiar(txt, `${SEL.size} citas copiadas`); }
   else if (id==="citarML"){ const pms=[...document.querySelectorAll(".lista [data-pmid]")].map(x=>x.dataset.pmid); const u=[...new Set(pms)];
     copiar(u.map((p,i)=>`${i+1}. ${citaPorPmid(p)}`).join("\n"), `${u.length} citas copiadas`); }
   else if (id==="citarFund"){ copiar(filtrarFund().map((f,i)=>`${i+1}. ${vancouverFund(f)}`).join("\n"), `${filtrarFund().length} citas copiadas`); }
+  else if (id==="mesCopiar") copiar(textoMes(), "Resumen del mes copiado");
+  else if (id==="mesPrint") print();
   else if (id==="flim"){ FF.q=""; FF.cats.clear(); FF.areas.clear(); render(); }
   else if (id==="fSelModo"){ FSELMODO=!FSELMODO; if (!FSELMODO) FSEL.clear(); render(); }
   else if (id==="fSelFin"){ FSELMODO=false; FSEL.clear(); render(); }
@@ -998,7 +1124,7 @@ document.addEventListener("click", e => {
   else if (id==="apiDel"){ ls.del(LS.api); ls.del(LS.cache); location.reload(); }
 });
 
-function ruta(){ const v = (location.hash||"#semana").slice(1); VISTA = ["semana","fundamentales","explorar","lectura","tendencias","acerca"].includes(v) ? v : "semana"; render(); scrollTo(0,0); }
+function ruta(){ const v = (location.hash||"#semana").slice(1); VISTA = ["semana","mes","fundamentales","explorar","lectura","tendencias","acerca"].includes(v) ? v : "semana"; render(); scrollTo(0,0); }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-ftg]"); if (!t) return;
   const s = FF[t.dataset.ftg], v = t.dataset.val; s.has(v) ? s.delete(v) : s.add(v); render();
@@ -1048,7 +1174,7 @@ function renderConservando(id){
   const vivo = document.getElementById(id), app = $("#app");
   if (!vivo || !app.contains(vivo)){ render(); return; }
   const tmp = document.createElement("div");
-  tmp.innerHTML = ({semana:vSemana, fundamentales:vFundamentales, explorar:vExplorar, lectura:vLectura, tendencias:vTendencias, acerca:vAcerca}[VISTA]||vSemana)();
+  tmp.innerHTML = ({semana:vSemana, mes:vMes, fundamentales:vFundamentales, explorar:vExplorar, lectura:vLectura, tendencias:vTendencias, acerca:vAcerca}[VISTA]||vSemana)();
   if (!tmp.querySelector("#"+id) || !parchear(app, tmp, id)){
     const pos = vivo.selectionStart; render(); const q = document.getElementById(id); if (q){ q.focus(); try{ q.setSelectionRange(pos,pos); }catch(_){} }
   }
@@ -1075,12 +1201,18 @@ fetch("fundamentales.json").then(r=>r.json()).then(d=>{ FUND=d; renombrarProvisi
   if (DATA && editor() && migrarLocales()) enviar();
   if (DATA && (VISTA==="fundamentales"||VISTA==="lectura")) render(); }).catch(()=>{});
 addEventListener("hashchange", ruta);
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-tema]"); if (!b) return;
+  Object.assign(F,{q:"",ingreso:"",ped:"",pipe:false,min:0,estado:"",n:40,tema:b.dataset.tema}); F.areas.clear(); F.tipos.clear(); F.niveles.clear();
+  cerrarFicha(); if (VISTA==="explorar"){ render(); scrollTo(0,0); } else location.hash = "#explorar";
+});
+fetch("farmacos-chile.json").then(r=>r.json()).then(d=>{ CHILE=d; }).catch(()=>{});
 
 /* ───────── Inicio ───────── */
 (async function(){
   actualizarBtnClave();
   try{
-    DATA = normalizar(await cargar());
+    DATA = normalizar(await completar(await cargar()));
     if (editor()) migrarLocales();
     estadoFuente(); ruta();
     if (Object.keys(PEND).length) enviar();
