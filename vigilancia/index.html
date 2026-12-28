@@ -165,9 +165,8 @@ textarea{width:100%;min-height:120px;resize:vertical;line-height:1.5}
 /* mi lectura */
 .ml-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .ml-bar{padding:12px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-.ml-bar input[type=search]{flex:1 1 260px;min-width:0}
 .q-wrap{display:flex;flex-direction:column;flex:1 1 260px;min-width:0}
-.q-wrap input[type=search]{width:100%;min-width:0}
+.q-wrap input[type=search]{width:100%;min-width:0;flex:none;text-overflow:ellipsis}
 .q-aviso{font-size:.72rem;color:var(--fg-3);min-height:1.1em;margin-top:3px;line-height:1.3}
 .q-aviso:empty{display:none}
 .ml-bar .sep{width:1px;align-self:stretch;background:var(--line)}
@@ -175,9 +174,7 @@ textarea{width:100%;min-height:120px;resize:vertical;line-height:1.5}
 .card .mk{margin-left:auto;display:flex;gap:6px;font-size:.9rem;align-items:center}
 .card.selc{outline:2px solid var(--marino);outline-offset:-2px}
 .fund-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.fund-tools input[type=search]{min-width:240px;flex:1 1 240px}
 .fund-tools .q-wrap{flex:1 1 240px;min-width:0}
-.fund-tools .q-wrap input[type=search]{min-width:0}
 .bulk{position:sticky;bottom:12px;z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin-top:16px;box-shadow:var(--sh-2);border-color:var(--marino)}
 .bulk .n{font-size:.85rem;color:var(--fg-2)} .bulk .n b{color:var(--fg)}
 .bulk .sp{flex:1}
@@ -194,6 +191,12 @@ body:has(#bulk) .toast{bottom:auto;top:76px}
 .rel b{color:var(--marino)}
 .corr{font-size:.84rem;padding:8px 11px;border-radius:9px;border:1px solid color-mix(in srgb,var(--rojo) 45%,transparent);background:color-mix(in srgb,var(--rojo) 7%,var(--panel))}
 .corr b{color:var(--rojo)}
+.errata{font-size:.76rem;color:var(--fg-3);margin:0}
+.errata a{color:inherit}
+details.errata{margin-top:22px}
+details.errata summary{cursor:pointer}
+details.errata ul{margin:8px 0 0;padding-left:18px}
+details.errata li{margin:4px 0}
 .chip.corr-c{color:var(--rojo);border-color:color-mix(in srgb,var(--rojo) 50%,transparent)}
 .tags{display:flex;flex-wrap:wrap;gap:5px}
 .chile{display:flex;flex-direction:column;gap:7px;font-size:.84rem}
@@ -272,7 +275,10 @@ dialog input{width:100%}
   .view-h h1{font-size:1.5rem}
   .dl{grid-template-columns:1fr}
   .dl dt{margin-top:6px}
+  .fund-tools{width:100%}
 }
+/* En el iPhone, un campo con letra menor de 16 px hace que la página se agrande al tocarlo. */
+@media (max-width:860px){select,textarea,input[type=search],input[type=text],input[type=password]{font-size:16px}}
 </style>
 </head>
 <body>
@@ -577,11 +583,17 @@ function botonesMarca(pmid){
     <button class="btn star ${m.destacado?"sel":""}" data-act="star" data-pmid="${pmid}" aria-label="Destacar"${dis}>${m.destacado?"★":"☆"}</button>
     <button class="btn" data-act="nota" data-pmid="${pmid}"${dis}>✎ Nota</button>`;
 }
+/* Fe de erratas de la revista: nota gris y discreta. El rojo queda solo para retractaciones y expresiones de preocupación. */
+const esGrave = a => /retract|retirad|preocupaci/i.test(a||"");
+const doiAviso = a => (a.match(/10\.\d{4,}\/[^\s·]+/)||[""])[0];
 function avisoHTML(a){
   if (!a) return "";
-  const doi = (a.match(/10\.\d{4,}\/[^\s·]+/)||[""])[0], txt = a.replace(/\s*·\s*doi[^·]*/i,"").replace(/\s*·\s*detectada.*$/i,"").trim();
-  return `<div class="corr"><b>⚠ ${esc(txt)}.</b> Revísala antes de citar o aplicar el artículo.${doi?` <a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">Ver corrección ↗</a>`:""}</div>`;
+  const doi = doiAviso(a), txt = a.replace(/\s*·\s*doi[^·]*/i,"").replace(/\s*·\s*detectada.*$/i,"").trim();
+  if (!esGrave(a)) return `<p class="errata">Fe de erratas de la revista${esc(txt.replace(/^Corrección publicada (el|en) /i,", "))}${doi?` · <a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">ver ↗</a>`:""}</p>`;
+  return `<div class="corr"><b>⚠ ${esc(txt)}.</b> Revisa el aviso antes de citar o aplicar el artículo.${doi?` <a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">Ver aviso ↗</a>`:""}</div>`;
 }
+const gravesHTML = rs => rs.length ? `<div class="panel mes-l">${rs.map(r=>`<div class="mes-i"><h3 data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo)}</h3>${avisoHTML(r.aviso)}</div>`).join("")}</div>` : "";
+const erratasHTML = rs => rs.length ? `<details class="errata no-print"><summary>Fe de erratas publicadas por las revistas · ${rs.length}</summary><ul>${rs.map(r=>`<li><a href="#" data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo.replace(/\.$/,""))}</a></li>`).join("")}</ul></details>` : "";
 const relHTML = r => r && r.relacion ? `<p class="rel"><b>Con lo previo:</b> ${esc(r.relacion)}</p>` : "";
 const tieneResumen = r => r.encontraron && !/^Sin resumen/.test(r.encontraron);
 function resumenHTML(r){
@@ -653,7 +665,7 @@ function vSemana(){
   </div>`;
   const fSem = (SEMANA.match(/\d{4}-\d{2}-\d{2}/)||[""])[0];
   const corr = fSem ? DATA.registro.filter(r => r.aviso.includes("detectada "+fSem)) : [];
-  if (corr.length) h += `<div class="panel aviso" style="border-left-color:var(--rojo)"><b>⚠ ${corr.length===1?"Un artículo que ya tenías tiene":corr.length+" artículos que ya tenías tienen"} una corrección publicada:</b> ${corr.map(r=>`<a href="#" data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo.replace(/\.$/,""))}</a>`).join(" · ")}</div>`;
+  h += gravesHTML(corr.filter(r=>esGrave(r.aviso)));
   if (!lect.length) h += `<div class="panel vacio">Esta semana no hay lectura imprescindible. Lo que entró al registro está más abajo.</div>`;
   for (const [g, nombre] of grupos){
     const ls_ = lect.filter(l => grupoArea(l.area)===g); if (!ls_.length) continue;
@@ -679,7 +691,7 @@ function vSemana(){
   if (resto.length){
     h += `<div class="grupo"><h2>Lo demás de la semana, por puntaje</h2><span class="c"><a href="#explorar" data-ir-ingreso="${esc(SEMANA)}">ver los ${reg.length} en Explorar →</a></span></div><div class="lista">${resto.map(itemHTML).join("")}</div>`;
   }
-  return h;
+  return h + erratasHTML(corr.filter(r=>!esGrave(r.aviso)));
 }
 
 function filtrar(){
@@ -717,7 +729,7 @@ function itemHTML(r, conCheck){
     <div><div class="t">${esc(r.titulo)}</div>
       <div class="m">${esc(r.revista)} · ${esc(r.fecha||r.anio)} · ${esc(r.autores)}</div>
       ${tieneResumen(r)?`<p class="mini">${esc(r.encontraron)}</p>`:""}
-      <div class="row">${chipsDe(r)}${r.aviso?`<span class="chip corr-c">⚠ Corrección</span>`:""}<span class="mk">${indicadorMarca(r.pmid)}</span></div>
+      <div class="row">${chipsDe(r)}${esGrave(r.aviso)?`<span class="chip corr-c">⚠ Aviso</span>`:""}<span class="mk">${indicadorMarca(r.pmid)}</span></div>
     </div></div>`;
 }
 
@@ -731,7 +743,7 @@ function vExplorar(){
     <aside class="panel filtros${FILTROS_ABIERTOS?" open":""}" id="panelFiltros">
       <h3>Buscar</h3><input type="search" id="q" placeholder="Título, fármaco, tema, autor, PMID…" value="${esc(F.q)}" enterkeyhint="search" autocomplete="off"><div class="q-aviso" id="q-aviso" aria-live="polite"></div>
       <h3>Área</h3><div class="toggles">${AREAS.map(a=>tg("areas",a)).join("")}</div>
-      <h3>Tema</h3><select id="fTema"><option value="">Todos los temas</option>${listaTemas().map(([k,n])=>`<option value="${esc(k)}" ${F.tema===k?"selected":""}>${esc(k)} · ${n}</option>`).join("")}<option value="__corr" ${F.tema==="__corr"?"selected":""}>⚠ Con corrección publicada</option></select>
+      <h3>Tema</h3><select id="fTema"><option value="">Todos los temas</option>${listaTemas().map(([k,n])=>`<option value="${esc(k)}" ${F.tema===k?"selected":""}>${esc(k)} · ${n}</option>`).join("")}<option value="__corr" ${F.tema==="__corr"?"selected":""}>Con fe de erratas</option></select>
       <h3>Tipo de estudio</h3><div class="toggles">${TIPOS.map(t=>tg("tipos",t,t.replace("ECA – análisis secundario","ECA secundario"))).join("")}</div>
       <h3>Nivel de revista</h3><div class="toggles">${["1","2","3"].map(n=>tg("niveles",n,"Nivel "+n)).join("")}</div>
       <h3>Ingreso</h3><select id="fIngreso"><option value="">Todas las semanas</option>${lista.map(s=>`<option value="${esc(s)}" ${F.ingreso===s?"selected":""}>${esc(etiquetaSemana(s).t)}</option>`).join("")}</select>
@@ -797,7 +809,7 @@ function vFundamentales(){
     for (const f of grupo){
       const k = KF(f), sel = FSEL.has(k);
       h += `<article class="panel card a-${esc(f.area)}${FSELMODO&&sel?" selc":""}" data-fcard="${esc(k)}">
-        <div class="chips"><span class="chip a-${esc(f.area)}">${esc(f.area)}</span><span class="chip">${esc(f.diseno)}</span>${f.aviso?`<span class="chip corr-c">⚠ Corrección</span>`:""}<span class="mk">${indicadorMarca(k)}${FSELMODO?`<input type="checkbox" class="ck" data-fsel="${esc(k)}" ${sel?"checked":""} aria-label="Seleccionar ${esc(f.estudio)}">`:""}</span></div>
+        <div class="chips"><span class="chip a-${esc(f.area)}">${esc(f.area)}</span><span class="chip">${esc(f.diseno)}</span>${esGrave(f.aviso)?`<span class="chip corr-c">⚠ Aviso</span>`:""}<span class="mk">${indicadorMarca(k)}${FSELMODO?`<input type="checkbox" class="ck" data-fsel="${esc(k)}" ${sel?"checked":""} aria-label="Seleccionar ${esc(f.estudio)}">`:""}</span></div>
         <h3>${esc(f.estudio)}</h3>
         <div class="meta">${esc(f.farmaco)} · ${esc(f.revista)} ${esc(f.anio)} · ${esc(f.autores)}</div>
         <p class="hall">${esc(f.hallazgo)}</p>
@@ -899,15 +911,16 @@ function vMes(){
     <div class="no-print" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><select id="selMes" aria-label="Mes">${ms.map(m=>`<option value="${m}" ${m===MES?"selected":""}>${esc(etiquetaMes(m))}</option>`).join("")}</select>
       <button class="btn" id="mesCopiar">Copiar texto</button><button class="btn prim" id="mesPrint">Imprimir o PDF</button></div></div>
   <div class="kpis"><div class="panel kpi"><div class="v num">${reg.length}</div><div class="l">artículos nuevos</div></div><div class="panel kpi"><div class="v num">${lect.length}</div><div class="l">de lectura obligatoria</div></div>
-    <div class="panel kpi"><div class="v num">${nec}</div><div class="l">ensayos aleatorizados</div></div><div class="panel kpi"><div class="v num">${corr.length}</div><div class="l">correcciones detectadas</div></div></div>`;
-  if (corr.length) h += `<div class="grupo"><h2>Correcciones</h2></div><div class="panel mes-l">${corr.map(r=>`<div class="mes-i"><h3 data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo)}</h3>${avisoHTML(r.aviso)}</div>`).join("")}</div>`;
+    <div class="panel kpi"><div class="v num">${nec}</div><div class="l">ensayos aleatorizados</div></div><div class="panel kpi"><div class="v num">${reg.filter(r=>r.tipo==="Metaanálisis/RS").length}</div><div class="l">metaanálisis y RS</div></div></div>`;
+  h += gravesHTML(corr.filter(r=>esGrave(r.aviso)));
   h += `<div class="grupo"><h2>Lectura obligatoria</h2></div>` + (lect.length ? `<div class="panel mes-l">${lect.map(l=>{ const [a,b]=partirCambia(l.cambia); return `<div class="mes-i"><h3 ${l.reg?`data-act="detalle" data-pmid="${l.reg.pmid}"`:""}>${esc(l.estudio)}</h3><div class="meta">${esc(l.area)} · ${esc(l.revista)} · ${esc(l.tipo)}</div><p>${esc(l.reg&&tieneResumen(l.reg)?l.reg.encontraron:l.hallazgo)}</p><p><b>¿Cambia la práctica? ${esc(a)}.</b> ${esc(b)}</p>${relHTML(l.reg)}</div>`; }).join("")}</div>` : `<div class="panel vacio">Este mes no hubo lectura imprescindible.</div>`);
   for (const [n,rs] of grupos) h += `<div class="grupo"><h2>${n}</h2></div><div class="panel mes-l">${rs.map(r=>`<div class="mes-i"><h3 data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo)}</h3><div class="meta">${esc(r.revista)} · ${esc(r.tipo)} · puntaje ${r.puntaje}</div><p>${esc(r.encontraron)}</p>${r.ojo?`<p style="color:var(--fg-2)"><b>Ojo con:</b> ${esc(r.ojo)}</p>`:""}</div>`).join("")}</div>`;
-  return h + `<p class="pie-n">Fuente: PubMed. Resúmenes hechos a partir del abstract; no reemplazan el texto completo.</p>`;
+  return h + `<p class="pie-n">Fuente: PubMed. Resúmenes hechos a partir del abstract; no reemplazan el texto completo.</p>` + erratasHTML(corr.filter(r=>!esGrave(r.aviso)));
 }
 function textoMes(){
   const {lect,grupos,corr,reg} = datosMes(), L = [`EII · ${etiquetaMes(MES)} (${reg.length} artículos nuevos, PubMed)`, ""];
-  if (corr.length){ L.push("CORRECCIONES"); corr.forEach(r=>L.push(`- ${r.titulo} ${r.aviso.replace(/ · detectada.*/,"")}`)); L.push(""); }
+  const graves = corr.filter(r=>esGrave(r.aviso));
+  if (graves.length){ L.push("RETRACTACIONES Y AVISOS"); graves.forEach(r=>L.push(`- ${r.titulo} ${r.aviso.replace(/ · detectada.*/,"")}`)); L.push(""); }
   L.push("LECTURA OBLIGATORIA"); if (!lect.length) L.push("Sin lectura imprescindible este mes.");
   lect.forEach(l=>L.push(`- ${l.estudio} (${l.revista}, ${l.tipo}). ${l.reg&&tieneResumen(l.reg)?l.reg.encontraron:l.hallazgo} ¿Cambia la práctica? ${l.cambia}${l.doi?` https://doi.org/${l.doi}`:""}`));
   grupos.forEach(([n,rs])=>{ L.push("", n.toUpperCase()); rs.forEach(r=>L.push(`- ${r.titulo} ${r.encontraron}${r.ojo?` Ojo con: ${r.ojo}`:""}${r.doi?` https://doi.org/${r.doi}`:""}`)); });
@@ -995,7 +1008,7 @@ function vAcerca(){
       <li><b>Lectura obligatoria</b>: máximo 3 por semana y solo lo imprescindible (puntaje ≥7, o un ensayo o metaanálisis de ensayos de nivel 1–2 que cambie una conducta); una semana puede quedar en 0. Con el hallazgo tomado del resumen y si cambia la práctica (Sí / No / Aún no / Por evaluar).</li>
       <li>El <b>pipeline</b> (fármacos no aprobados) se marca aparte y nunca se presenta como estándar de manejo.</li>
       <li><b>Resumen</b>: qué hicieron, qué encontraron y «ojo con», en tres líneas, a partir del abstract de PubMed. <b>Con lo previo</b> conecta el artículo con los Fundamentales o con otro del registro.</li>
-      <li><b>Correcciones</b>: cada lunes se buscan erratas, retractaciones y expresiones de preocupación de lo ya guardado. Si aparece una, el artículo queda marcado con ⚠.</li>
+      <li><b>Correcciones</b>: cada lunes se buscan erratas, retractaciones y expresiones de preocupación de lo ya guardado. La fe de erratas queda como nota en la ficha; solo una retractación o una expresión de preocupación se marca con ⚠.</li>
       <li><b>En Chile</b>: registro en el Instituto de Salud Pública (ISP) y cobertura de la Ley Ricarte Soto por fármaco, con la fecha en que se verificó.</li>
       <li><b>Fundamentales</b>: colección curada fija (no la toca la búsqueda semanal) con los artículos históricos, pivotales, head-to-head, de estrategia y las guías vigentes. Citas verificadas en PubMed; vive en <code>vigilancia/fundamentales.json</code>. Se marcan igual que los semanales y con «☐ Seleccionar» se marcan o citan varios a la vez.</li>
       <li><b>Mi lectura</b>: sin clave, las marcas y notas quedan en este dispositivo; con la clave del autor se guardan en el Sheet (los artículos aún sin PMID quedan siempre en el dispositivo).</li></ul></div>
