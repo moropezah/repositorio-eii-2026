@@ -798,7 +798,7 @@ fieldset.blk{box-shadow:var(--sh)}
       <tr><td><b>Pérdida secundaria de respuesta</b></td><td>Respuesta inicial documentada con recaída objetiva (calprotectina, endoscopía, imagen), con adherencia verificada.</td><td>TDM reactivo. Nivel bajo sin anticuerpos: intensificar. Nivel bajo con anticuerpos altos: cambio intraclase ± inmunomodulador. Nivel adecuado: cambiar de mecanismo.</td></tr>
       <tr><td><b>Intolerancia</b></td><td>Evento adverso que obliga a suspender, con independencia de la eficacia.</td><td>Otro fármaco de la misma clase es válido si el evento no es de clase.</td></tr>
       <tr><td><b>Corticorrefractario</b></td><td>Actividad pese a prednisona hasta 0,75 mg/kg/d por 4 semanas; en colitis aguda grave, sin respuesta a corticoide EV al día 3 (Oxford).</td><td>Terapia avanzada; en hospitalizado, rescate.</td></tr>
-      <tr><td><b>Corticodependiente</b></td><td>Imposibilidad de bajar de 10 mg/d de prednisona (3 mg budesonida) en 3 meses, o recaída antes de 3 meses tras suspender.</td><td>Terapia avanzada; tiopurina solo en CU &lt;65 años (ECCO 2026).</td></tr>
+      <tr><td><b>Corticodependiente</b></td><td>Imposibilidad de bajar de 10 mg/d de prednisona (3 mg budesonida) en 3 meses, o recaída antes de 3 meses tras suspender.</td><td>Terapia avanzada. Tiopurina como mantención solo en &lt;65 años: CU (ECCO 2026) y EC de bajo riesgo (ACG 2025).</td></tr>
       <tr><td><b>Refractariedad multimecanismo</b></td><td>Falla a ≥2 mecanismos distintos (Parigi 2023). Dos anti-TNF cuentan como uno.</td><td>Descartar C. difficile, CMV, estenosis, SII superpuesto; considerar cirugía, terapia combinada avanzada o ensayo clínico.</td></tr>
     </tbody></table></div>
     <h4 style="margin-top:16px">Metas STRIDE-III y momento de verificarlas</h4>
@@ -1050,6 +1050,7 @@ fieldset.blk{box-shadow:var(--sh)}
     <li class="n"><b>28 dic 2026.</b> CU: vedolizumab sube tras falla a adalimumab o golimumab (EFFICACI). EC perianal: guselkumab (FUZION) y ustekinumab (GETAID) pasan a alternativa; mirikizumab baja por falta de datos. Colitis aguda grave: dosis de tofacitinib e infliximab ajustadas a los ensayos. Embarazo según el consenso global 2025.</li>
     <li class="n"><b>28 dic 2026.</b> Nuevo escenario de remisión en CU y EC. Situación en Chile por enfermedad. En investigación y guías al día, con PANCCO 2026.</li>
     <li class="n"><b>28 dic 2026.</b> 14 casos clínicos nuevos (24 en total), agrupados por enfermedad y con viñeta. EC con absceso: el corticoide pasa a «Evitar» hasta drenar. TBC latente: aviso en cada fármaco. Edad y peso por rangos, con peso exacto opcional.</li>
+    <li class="n"><b>28 dic 2026.</b> Revisión de coherencia: un fármaco ya no aparece en «Evitar» y en otro nivel a la vez, y tiopurina, metotrexato y terapia combinada siguen los mismos criterios en toda la herramienta.</li>
     <li class="n"><b>2 nov 2026.</b> Predictores en colitis aguda grave. <b>21 oct 2026.</b> Metas STRIDE-III.</li>
   </ul></div></details>
   <ol class="refs" id="refs"></ol>
@@ -1560,6 +1561,24 @@ const REFS=[
 const TIERS=["pref","alt","baja","prec","evit"];
 const TIERTX={pref:["Preferente","Primera elección en este escenario"],alt:["Alternativa razonable","Eficacia comparable o evidencia menor"],baja:["Menor eficacia esperada","Válida, pero rinde menos en esta línea"],prec:["Con precaución","Condición del paciente que obliga a sopesar riesgo"],evit:["Evitar","No usar en este paciente o escenario; el motivo indica si es contraindicación, riesgo mayor que el beneficio o falta de eficacia"],inv:["En investigación","Sin aprobación; considerar ensayo clínico"]};
 
+/* Motivos para no usar tiopurina, sola o con infliximab. Única fuente: la usan el motor, «Si falla» y Terapia combinada */
+function tioBad(c){
+  const h=k=>c.co.includes(k),o=[],a=c.age||0;
+  if(a>=65)o.push("≥65 años: no iniciar tiopurina (ECCO R14; más linfoma y cáncer de piel no melanoma)");
+  if(h("fragil"))o.push("Fragilidad: no iniciar tiopurina (mielotoxicidad e infecciones)");
+  if(h("infRec"))o.push("Infecciones graves recurrentes");
+  if(h("ebvneg"))o.push("VEB IgG negativo: riesgo de linfoproliferación y HLH");
+  if(h("linfoma"))o.push("Linfoma previo");
+  if(h("neoActiva")||h("neo5"))o.push("Neoplasia reciente o activa (ACTECCU 2026)");
+  if(h("cpnm"))o.push("Cáncer de piel no melanoma previo");
+  if(h("melanoma"))o.push("Melanoma previo");
+  if(c.tpmt==="baja")o.push("TPMT/NUDT15 sin actividad: contraindicada por mielotoxicidad");
+  if(c.sex==="F"&&c.preg==="embarazo")o.push("Embarazo: no se inicia; si ya la usaba, se mantiene");
+  return o;
+}
+/* Metotrexato para reducir anticuerpos: solo EC y sin estas condiciones */
+function mtxOk(c){const h=k=>c.co.includes(k);return c.dz==="ec"&&(c.age||0)<65&&!(c.sex==="F"&&c.preg!=="no")&&!["hepato","erc","neoActiva","neo5","linfoma","fragil","infRec"].some(h)}
+
 function evaluate(c){
   const R={items:[],steps:[],alerts:[],combo:null,fail:[],guides:new Set(),tags:[],title:""};
   const ti=t=>TIERS.indexOf(t);
@@ -1568,6 +1587,7 @@ function evaluate(c){
   const alert=(lvl,t)=>R.alerts.push({lvl,t});
   const has=k=>c.co.includes(k), eim=k=>c.eim.includes(k);
   const age=c.age||0;
+  const noTio=tioBad(c);
   const cuRiskN=c.cur.length+(c.ext==="E3"?1:0);
   const pouch=c.dz==="cu"&&c.ipaa==="si";
   const ecRisk=c.dz==="ec"&&(c.ecr.length>0||c.beh!=="B1"||c.pa!=="no"||c.l4);
@@ -1682,7 +1702,7 @@ function evaluate(c){
       }
       add("aza","evit","Inducción","Tiopurina o metotrexato en monoterapia no inducen remisión (ECCO R10/R13, ACG R23)");
       if(R.items.some(i=>i.id==="ifx"&&ti(i.tier)<=1))R.combo="cu";
-      R.fail.push("Falla primaria (sin respuesta al final de la inducción con nivel adecuado) → cambiar de mecanismo.","Pérdida secundaria con nivel bajo sin anticuerpos → intensificar; con anticuerpos altos → cambio intraclase ± inmunomodulador, o vedolizumab si el que falló fue adalimumab o golimumab (EFFICACI 2026).","Falla a ≥2 mecanismos → JAK si no se usó, cirugía o ensayo clínico.");
+      R.fail.push("Falla primaria (sin respuesta al final de la inducción con nivel adecuado) → cambiar de mecanismo.","Pérdida secundaria con nivel bajo sin anticuerpos → intensificar; con anticuerpos altos → "+(noTio.length?"cambio de mecanismo (sin tiopurina, otro anti-TNF repite el riesgo de anticuerpos)":"cambio intraclase + inmunomodulador")+", o vedolizumab si el que falló fue adalimumab o golimumab (EFFICACI 2026).","Falla a ≥2 mecanismos → JAK si no se usó, cirugía o ensayo clínico.");
       R.guides.add("jak");if(R.combo)R.guides.add("combo");
     }
     else if(sev==="asuc"){
@@ -1706,9 +1726,9 @@ function evaluate(c){
         step("<b>Pasar a prednisona oral</b> 40 mg/d con retiro en 8 semanas.");
         step("<b>Planificar la mantención antes del alta</b>: tras colitis aguda grave no basta tiopurina sola ni 5-ASA (ECCO PP1).");
         add("pred","pref","Puente","Paso a vía oral al responder");
-        [["ifx","Mantención con la mayor evidencia tras colitis grave; LRS no cubre este subgrupo (solo corticorrefractario)"],["vdz","Mantención segura; requiere puente con corticoide por su inicio lento"],["upa","Rápido, permite retirar el corticoide antes"],["rzb","Opción de mayor eficacia en naïve (AGA)"],["gus","Opción de mayor eficacia en naïve (AGA)"]].forEach(([id,w])=>add(id,"pref","Mantención",w));
-        [["tofa","Eficacia intermedia en naïve"],["ust","Eficacia intermedia"],["miri","Eficacia intermedia"],["ada","Menor eficacia relativa"],["gol","Eficacia intermedia"]].forEach(([id,w])=>add(id,"alt","Mantención",w));
-        add("aza","baja","Mantención","Tiopurina sola no se recomienda tras colitis aguda grave (ECCO PP1)");
+        [["ifx","Mantención con la mayor evidencia tras colitis grave; LRS no cubre este subgrupo (solo corticorrefractario)"],["vdz","Mantención segura; requiere puente con corticoide por su inicio lento"],["upa","Rápido, permite retirar el corticoide antes"],["rzb","Opción de mayor eficacia en naïve (AGA)"],["gus","Opción de mayor eficacia en naïve (AGA)"]].filter(([id])=>!(id==="ifx"&&["tnf","multi"].includes(c.hist))).forEach(([id,w])=>add(id,"pref","Mantención",w));
+        [["tofa","Eficacia intermedia en naïve"],["ust","Eficacia intermedia"],["miri","Eficacia intermedia"],["ada","Menor eficacia relativa"],["gol","Eficacia intermedia"]].filter(([id])=>!(["ada","gol"].includes(id)&&["tnf","multi"].includes(c.hist))).forEach(([id,w])=>add(id,"alt","Mantención",w));
+        add("aza","evit","Mantención","Tiopurina sola no se recomienda tras colitis aguda grave (ECCO PP1)");
         if(["tnf","multi"].includes(c.hist))tnfSecond(c,add,["ifx","ada","gol"]);
         R.guides.add("jak");
       }else if(a==="d3noresp"){
@@ -1723,7 +1743,7 @@ function evaluate(c){
         add("tofa","alt","Rescate","Guía chilena 2026 R21 (fuerte); ECCO PP2; AGA 2026; PANCCO 2026. TACOS (ECA, n = 104) lo probó junto al corticoide EV, no como rescate tras su falla: respuesta 83 % vs 59 %","10 mg c/12 h (fuera de ficha). 10 mg c/8 h no mostró ventaja en un ECA piloto de 2026 (n = 72)");
         add("upa","alt","Rescate","Series: sobrevida libre de colectomía a 90 días ~84 %. Cohorte 2026 (n = 150): colectomía a 52 semanas 23 % vs 43 % con tofacitinib; retrospectiva","45 mg/d");
         add("vdz","evit","Rescate","No como rescate");add("oza","evit","Rescate","Sin evidencia");add("etr","evit","Rescate","Sin evidencia");
-        R.fail.push("Sin respuesta al rescate en 5–7 días → colectomía subtotal con ileostomía.","Mantención: tras infliximab → infliximab ± tiopurina (ACG R52); tras ciclosporina → tiopurina (ACG R53) o vedolizumab (ACG R54); tras JAK → el mismo JAK.");
+        R.fail.push("Sin respuesta al rescate en 5–7 días → colectomía subtotal con ileostomía.",noTio.length||c.hist==="fallaImm"?"Mantención: tras infliximab → infliximab (ACG R52); tras ciclosporina → vedolizumab (ACG R54), porque la tiopurina no es opción en este paciente; tras JAK → el mismo JAK.":"Mantención: tras infliximab → infliximab ± tiopurina (ACG R52); tras ciclosporina → tiopurina (ACG R53) o vedolizumab (ACG R54); tras JAK → el mismo JAK.");
         R.guides.add("asuc");if(!ifxFail)R.combo="cu";
       }else{
         R.tags.push(["risk","Falla al rescate"]);
@@ -1782,7 +1802,7 @@ function evaluate(c){
         add("mz_or","evit","Inducción","Mesalazina oral no es eficaz en EC (ACG R4 fuerte en contra; Guía chilena 2026)");
         step("<b>Reevaluar a las 8 semanas</b>: síntomas, PCR y calprotectina; recaída antes de 3 meses o dependencia → terapia avanzada.");
         if(age>=65)alert("i","≥65 años: preferir budesonida sobre corticoide sistémico (menos fracturas, delirio e hiperglicemia; GETECCU 2025).");
-        R.fail.push("Sin respuesta a budesonida en 8 semanas, recaída precoz o corticodependencia → terapia avanzada según línea y perfil.","En ≥65 años o con comorbilidad: preferir vedolizumab, ustekinumab o anti-IL-23; evitar iniciar tiopurina y JAK.");
+        R.fail.push("Sin respuesta a budesonida en 8 semanas, recaída precoz o corticodependencia → terapia avanzada según línea y perfil.","En ≥65 años o con comorbilidad: preferir vedolizumab, ustekinumab o anti-IL-23; no iniciar tiopurina; JAK solo si no hay alternativa.");
       }else{
         const grave=c.act==="grave";
         if(grave){
@@ -1971,12 +1991,12 @@ function evaluate(c){
     // edad
     if(age>=65){
       if(isJ)down(it,"prec","≥65 años: usar solo si no hay alternativa adecuada (EMA 2023); upadacitinib 15 mg en mantención");
-      if(isTio)down(it,"prec","≥65 años: tiopurina solo en <65 (ECCO R14); ↑ linfoma y cáncer de piel no melanoma");
+      if(isTio)down(it,"evit","≥65 años: no iniciar tiopurina (ECCO R14: solo <65); ↑ linfoma y cáncer de piel no melanoma. Si ya la usa y está estable, reevaluar si sigue siendo necesaria");
       if(id==="mtx")down(it,"prec","Adulto mayor: evitar metotrexato (ACTECCU 2026)");
       if(isS)down(it,"prec","Adulto mayor: S1P con precaución (bradicardia, edema macular; ACTECCU 2026)");
       if(isT){
-        if(it.tier==="pref"&&!/perianal|rescate/i.test(it.ph))down(it,"alt","≥65 años: ↑ infecciones graves y la tiopurina asociada no se recomienda (linfoma, cáncer de piel no melanoma); sin ella aumenta la inmunogenicidad. Si se elige: monoterapia con TDM proactivo");
-        else warn(it,"≥65 años: ↑ infecciones graves; evitar tiopurina asociada y usar TDM proactivo");
+        if(it.tier==="pref"&&!/perianal|rescate/i.test(it.ph))down(it,"alt","≥65 años: ↑ infecciones graves y la tiopurina asociada no se recomienda (linfoma, cáncer de piel no melanoma); sin ella aumenta la inmunogenicidad. Si se elige: monoterapia con control de niveles");
+        else warn(it,"≥65 años: ↑ infecciones graves; sin tiopurina asociada y con control de niveles");
       }
       if(safe&&it.tier!=="evit")up(it,"Perfil de seguridad favorable en adulto mayor");
       if(id==="pred"||id==="mpred")warn(it,"Adulto mayor: minimizar dosis y duración del corticoide");
@@ -2019,7 +2039,7 @@ function evaluate(c){
       if(has("desmiel"))pos(it,"Los S1P se usan en esclerosis múltiple");
     }
     if(has("tbcAct")){if(isT||isJ)down(it,"evit","TBC activa: no iniciar hasta completar el tratamiento inicial (ECCO infecciones 2026)",1);else if(["int","p40","p19","s1p","imm","cni"].includes(k)||id==="pred"||id==="mpred")down(it,"prec","TBC activa: coordinar con infectología")}
-    if(has("tbcl")){if(isT||isJ)warn(it,"TBC latente: iniciar tras ≥3–4 semanas de tratamiento de la TBC latente (ECCO infecciones 2026)");else if(safe||isS)pos(it,"TBC latente: puede iniciarse en paralelo al tratamiento (ECCO infecciones 2026)")}
+    if(has("tbcl")){if((isT||isJ)&&/Rescate|Tercera/.test(it.ph))warn(it,"TBC latente: el rescate no puede esperar; decidir hoy con infectología e iniciar el tratamiento de la TBC latente a la vez");else if(isT||isJ)warn(it,"TBC latente: iniciar tras ≥3–4 semanas de tratamiento de la TBC latente (ECCO infecciones 2026)");else if(safe||isS)pos(it,"TBC latente: puede iniciarse en paralelo al tratamiento (ECCO infecciones 2026)")}
     const abs=c.dz==="ec"&&((c.beh==="B3"&&c.b3==="absceso")||c.pa==="absceso");
     if(abs){
       if(["pred","mpred","bud_cir"].includes(id)&&it.ph==="Puente")down(it,"evit","Absceso sin drenar: no iniciar corticoide; primero antibiótico y drenaje");
@@ -2040,16 +2060,17 @@ function evaluate(c){
       if(has("obeso"))warn(it,"IMC alto o albúmina baja: mayor aclaramiento; TDM precoz e intensificación");
     }
     if(isTio){
-      if(c.tpmt==="baja")down(it,"evit","TPMT/NUDT15 sin actividad (homocigoto): mielotoxicidad grave. Con actividad intermedia: 30–50 % de la dosis y hemograma estrecho",1);
-      else if(c.tpmt==="intermedia")warn(it,"TPMT intermedia: iniciar con 50 % de la dosis");
+      if(c.tpmt==="baja")down(it,"evit","TPMT/NUDT15 sin actividad (homocigoto): mielotoxicidad grave",1);
+      else if(c.tpmt==="intermedia")warn(it,"TPMT intermedia: iniciar con 50 % de la dosis y hemograma estrecho");
       else if(c.tpmt==="nd")warn(it,"Medir TPMT y NUDT15 antes de iniciar (ACG R10)");
-      if(has("ebvneg"))down(it,"prec","VEB IgG negativo: riesgo de linfoproliferación y HLH, sobre todo en hombres jóvenes");
+      if(has("ebvneg"))down(it,c.sex==="M"&&age<35?"evit":"prec","VEB IgG negativo: riesgo de linfoproliferación y HLH"+(c.sex==="M"&&age<35?", mayor en hombres jóvenes: evitar":", sobre todo en hombres jóvenes"));
+      if(has("infRec"))down(it,"prec","Infecciones graves recurrentes: ↑ riesgo infeccioso");
       if(has("neoActiva")||has("neo5"))down(it,"evit","Neoplasia reciente: evitar tiopurinas (ACTECCU 2026)");
       if(has("linfoma"))down(it,"evit","Linfoma previo");
       if(has("cpnm"))down(it,"evit","Cáncer de piel no melanoma: riesgo persistente con tiopurinas");
       if(has("melanoma"))down(it,"prec","Melanoma previo");
       if(has("hepato"))warn(it,"Hepatopatía: vigilar transaminasas y 6-MMP");
-      if(has("fragil"))down(it,"prec","Fragilidad: mielotoxicidad e infecciones");
+      if(has("fragil"))down(it,"evit","Fragilidad: no iniciar tiopurina (mielotoxicidad e infecciones)");
     }
     if(id==="mtx"){
       if(has("erc"))down(it,"prec","ERC: ajustar dosis; contraindicado si TFG <30");
@@ -2073,12 +2094,14 @@ function evaluate(c){
       if(isJ)down(it,"evit",p==="lactancia"?"Lactancia: evitar JAK":"Embarazo o deseo: suspender ≥4 semanas antes de concebir; usar solo sin alternativa");
       if(isS)down(it,"evit",p==="lactancia"?"Lactancia: evitar S1P":p==="embarazo"?"Teratogénico: no usar en el embarazo":"Teratogénico: lavado antes de concebir (ozanimod 3 meses, etrasimod 1–2 semanas)",p==="embarazo");
       if(id==="mtx")down(it,"evit",p==="deseo"?"Teratogénico y abortivo: suspender 3–6 meses antes de concebir":p==="lactancia"?"Se excreta en la leche: no usar en lactancia":"Teratogénico y abortivo: no usar en el embarazo",p!=="deseo");
-      if(isTio&&p==="embarazo")warn(it,"No iniciar durante el embarazo; continuar si ya estaba en uso");
+      if(isTio&&p==="embarazo")down(it,"evit","No iniciar durante el embarazo; si ya la usaba, continuar");
+      if(isTio&&p==="deseo")warn(it,"Iniciar y estabilizar antes de concebir; no se inicia durante el embarazo");
       if((isT||k==="int"||k==="p40")&&it.tier!=="evit"){up(it,p==="lactancia"?"Compatible con lactancia":"Datos de seguridad en embarazo (PIANO)");}
       if(k==="p19")pos(it,"Consenso global 2025: mantener si ya está en uso, también en lactancia; datos directos limitados");
       if((isT||safe)&&p==="embarazo")warn(it,"Lactante expuesto: rotavirus en fecha, pero diferir la BCG (en Chile se pone al nacer): avisar a neonatología (consenso global 2025)");
       if(id==="czp"&&p!=="lactancia")pos(it,"Transferencia placentaria mínima");
-      if(id==="cipro")down(it,"evit","Evitar quinolonas en embarazo");
+      if(id==="cipro"&&p==="embarazo")down(it,"evit","Evitar quinolonas en embarazo");
+      if(id==="cipro"&&p==="lactancia")down(it,"prec","Lactancia: evitar si hay alternativa");
     }
     // MEI
     if(eim("axial")){if(isT||isJ)up(it,"Cubre espondiloartritis axial");if(safe)warn(it,"Sin eficacia en espondiloartritis axial");if(isS)warn(it,"No trata MEI articulares")}
@@ -2090,10 +2113,28 @@ function evaluate(c){
     if(eim("hs")){if(id==="ada"||id==="ifx")up(it,"Hidradenitis: adalimumab aprobado; infliximab eficaz");if(id==="rzb"||id==="gus")warn(it,"Sin eficacia demostrada en hidradenitis")}
   });
 
+  /* falla previa a inmunomodulador: no repetir la monoterapia */
+  if(c.hist==="fallaImm")R.items.forEach(it=>{if((it.id==="aza"||it.id==="mp"||it.id==="mtx")&&it.tier!=="evit"){it.tier="evit";it.why=[{c:"n",t:"Ya falló tiopurina o metotrexato: no repetir inmunomodulador solo"}]}});
+  /* un fármaco, un mensaje: no puede estar en «Evitar» y en otro nivel a la vez */
+  [...new Set(R.items.map(i=>i.id))].forEach(id=>{
+    const all=R.items.filter(i=>i.id===id),e=all.filter(i=>i.tier==="evit"),o=all.filter(i=>i.tier!=="evit");
+    if(e.length&&o.length){
+      e.forEach(x=>{o[0].why.push({c:"w",t:`Solo como ${o[0].ph.toLowerCase()}: ${x.why.map(w=>w.t.charAt(0).toLowerCase()+w.t.slice(1)).join("; ")}`})});
+      R.items=R.items.filter(i=>!e.includes(i));
+    }else if(e.length>1){
+      const [a,...rest]=e;rest.forEach(x=>{a.why=a.why.concat(x.why)});
+      const phs=e.map(x=>x.ph);a.ph=phs.includes("Inducción")&&phs.includes("Mantención")?"Inducción y mantención":phs.find(p=>/ y /.test(p))||a.ph;
+      R.items=R.items.filter(i=>!rest.includes(i));
+    }
+  });
+  /* en «Evitar» por riesgo del paciente, mostrar solo los motivos de riesgo */
+  R.items.forEach(it=>{if(it.tier==="evit"&&it.why.some(w=>w.c==="x"))it.why=it.why.filter(w=>w.c==="x"||w.c==="w")});
   // combinada
   if(R.combo){
+    const az=R.items.find(i=>i.id==="aza"&&i.tier==="evit"&&!i.why.some(w=>w.c==="x"));
+    if(az&&!noTio.length)az.why.push({c:"n",t:"Se refiere a usarla sola; junto a infliximab, ver «Terapia combinada»"});
     const it=R.items.find(i=>i.id==="ifx");
-    if(age>=65||has("ebvneg")||has("linfoma")||has("neoActiva")||has("neo5")||has("cpnm")||c.tpmt==="baja"||has("fragil"))R.comboWarn=true;
+    if(noTio.length)R.comboWarn=noTio;
   }
   /* orden dentro de cada nivel: según contexto */
   const SAFE={int:0,p40:0,p19:0,asa:0,abx:0,prob:0,cort:1,tnf:1,s1p:2,jak:2,imm:2,cni:2};
@@ -2136,7 +2177,7 @@ function remission(c,R,step,alert){
 
 function tnfSecond(c,add,ids){
   ids.forEach(id=>{
-    if(c.tnff==="inmuno"||c.tnff==="intol")add(id,"alt","Inducción y mantención",c.tnff==="inmuno"?"Falla inmunogénica: un segundo anti-TNF es razonable, idealmente con inmunomodulador (AGA 2025)":"Intolerancia no de clase: segundo anti-TNF válido");
+    if(c.tnff==="inmuno"||c.tnff==="intol")add(id,"alt","Inducción y mantención",c.tnff==="inmuno"?(tioBad(c).length&&!mtxOk(c)?"Falla inmunogénica: un segundo anti-TNF es posible (AGA 2025), pero sin inmunomodulador repite el riesgo de anticuerpos; preferir otro mecanismo":tioBad(c).length?"Falla inmunogénica: un segundo anti-TNF es razonable, idealmente con metotrexato (AGA 2025); tiopurina desaconsejada en este paciente":"Falla inmunogénica: un segundo anti-TNF es razonable, idealmente con inmunomodulador (AGA 2025)"):"Intolerancia no de clase: segundo anti-TNF válido");
     else add(id,"evit","Inducción y mantención","Falla de mecanismo a anti-TNF: cambiar de clase, no de molécula (ACG KC29, AGA)");
   });
 }
@@ -2284,15 +2325,20 @@ function render(){
   if(hidden)h+=`<p class="note">${hidden} opción(es) sin registro en Chile ocultas. Desmarca el filtro para verlas.</p>`;
   if(R.items.some(i=>D[i.id].kin&&D[i.id].kin[c.dz]))h+=`<div class="kinleg"><span><i style="background:color-mix(in srgb,var(--verde) 70%,transparent)"></i>Inicio de acción</span><span><i style="background:var(--marino);width:3px"></i>Fin de inducción</span><span><i style="background:var(--acento);width:3px"></i>Inducción extendida</span></div>`;
 
-  if(R.combo){
-    const w=[];
+  if(R.combo&&!R.rem&&R.comboWarn){
+    h+=`<div class="box"><h4>Infliximab sin tiopurina</h4><div class="al a" style="margin-bottom:8px"><b class="ic">OJO</b><span>En este paciente no asociar tiopurina.</span></div>
+    <ul class="why">${R.comboWarn.map(x=>`<li class="w">${esc(x)}</li>`).join("")}<li class="n">Usar infliximab solo y medir niveles al final de la inducción (sem 14) y ante pérdida de respuesta: sin inmunomodulador hay más anticuerpos.</li>${mtxOk(c)?`<li class="n">Alternativa para reducir anticuerpos en EC: metotrexato 12,5–15 mg/semana.</li>`:""}</ul></div>`;
+  }else if(R.combo&&!R.rem){
+    const w=[],mx=mtxOk(c);
+    if(c.hist==="fallaImm")w.push("Ya falló un inmunomodulador solo: aquí el objetivo es reducir anticuerpos. Las guías recomiendan la combinación sobre todo en quien no ha usado tiopurinas; si hubo intolerancia, no reintentar.");
     w.push("TPMT y NUDT15 antes de iniciar; hemograma y perfil hepático en semanas 2, 4, 8 y 12, luego c/3 meses.");
-    w.push("Dosis: azatioprina 2–2,5 mg/kg (SONIC); 1–1,5 mg/kg puede bastar para reducir inmunogenicidad. Alternativa: metotrexato 12,5–15 mg/semana.");
+    w.push("Dosis: azatioprina 2–2,5 mg/kg (SONIC); 1–1,5 mg/kg puede bastar para reducir inmunogenicidad."+(c.tpmt==="intermedia"?" Con TPMT intermedia: 50 % de la dosis.":"")+(mx?" Alternativa en EC: metotrexato 12,5–15 mg/semana.":""));
     w.push("Transaminasas en alza: medir 6-TGN/6-MMP; perfil hepatotóxico → azatioprina 25–33 % + alopurinol 100 mg.");
-    w.push("Hombre <35 años o VEB negativo: riesgo de linfoma hepatoesplénico T y linfoproliferación; valorar metotrexato o monoterapia con TDM.");
+    if(c.sex==="M"&&c.age<35)w.push("Hombre <35 años: riesgo de linfoma hepatoesplénico T con la combinación; conversarlo y valorar "+(mx?"metotrexato o ":"")+"infliximab solo con control de niveles.");
+    if(c.sex==="F"&&c.preg==="deseo")w.push("Deseo de embarazo: iniciar y estabilizar la tiopurina antes de concebir. Metotrexato contraindicado.");
+    if((c.pend||[]).includes("VEB"))w.push("VEB pendiente: si es negativo, no asociar tiopurina, sobre todo en hombres jóvenes.");
     w.push("Tras ≥6 meses de remisión libre de corticoides: retirar el inmunomodulador y mantener el anti-TNF (AGA R13–R14).");
     h+=`<div class="box"><h4>Terapia combinada</h4><p style="margin:0 0 8px;font-size:.88rem;color:var(--fg-2)"><b style="color:var(--fg)">Infliximab + tiopurina</b> ${c.dz==="cu"?"(UC SUCCESS: remisión libre de corticoides 40 % vs 22 % con infliximab solo)":"(SONIC: remisión libre de corticoides 57 % vs 44 % con infliximab solo)"}. Reduce anticuerpos antifármaco y aumenta niveles.</p>
-    ${R.comboWarn?`<div class="al a" style="margin-bottom:8px"><b class="ic">OJO</b><span>Este paciente tiene factores que desaconsejan la tiopurina (edad, neoplasia, VEB negativo, TPMT o fragilidad): preferir infliximab en monoterapia con TDM proactivo o metotrexato.</span></div>`:""}
     <ul class="why">${w.map(x=>`<li class="n">${x}</li>`).join("")}</ul>
     ${c.hist==="multi"?`<p class="note" style="margin-top:8px">Terapia avanzada combinada (dos biológicos o biológico + JAK): series observacionales en refractariedad o MEI no controlada; ECCO 2026 no la recomienda fuera de centro experto (PP9).</p>`:""}</div>`;
   }else if(c.hist==="multi"&&!R.rem){

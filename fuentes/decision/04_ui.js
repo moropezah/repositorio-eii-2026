@@ -142,15 +142,20 @@ function render(){
   if(hidden)h+=`<p class="note">${hidden} opción(es) sin registro en Chile ocultas. Desmarca el filtro para verlas.</p>`;
   if(R.items.some(i=>D[i.id].kin&&D[i.id].kin[c.dz]))h+=`<div class="kinleg"><span><i style="background:color-mix(in srgb,var(--verde) 70%,transparent)"></i>Inicio de acción</span><span><i style="background:var(--marino);width:3px"></i>Fin de inducción</span><span><i style="background:var(--acento);width:3px"></i>Inducción extendida</span></div>`;
 
-  if(R.combo){
-    const w=[];
+  if(R.combo&&!R.rem&&R.comboWarn){
+    h+=`<div class="box"><h4>Infliximab sin tiopurina</h4><div class="al a" style="margin-bottom:8px"><b class="ic">OJO</b><span>En este paciente no asociar tiopurina.</span></div>
+    <ul class="why">${R.comboWarn.map(x=>`<li class="w">${esc(x)}</li>`).join("")}<li class="n">Usar infliximab solo y medir niveles al final de la inducción (sem 14) y ante pérdida de respuesta: sin inmunomodulador hay más anticuerpos.</li>${mtxOk(c)?`<li class="n">Alternativa para reducir anticuerpos en EC: metotrexato 12,5–15 mg/semana.</li>`:""}</ul></div>`;
+  }else if(R.combo&&!R.rem){
+    const w=[],mx=mtxOk(c);
+    if(c.hist==="fallaImm")w.push("Ya falló un inmunomodulador solo: aquí el objetivo es reducir anticuerpos. Las guías recomiendan la combinación sobre todo en quien no ha usado tiopurinas; si hubo intolerancia, no reintentar.");
     w.push("TPMT y NUDT15 antes de iniciar; hemograma y perfil hepático en semanas 2, 4, 8 y 12, luego c/3 meses.");
-    w.push("Dosis: azatioprina 2–2,5 mg/kg (SONIC); 1–1,5 mg/kg puede bastar para reducir inmunogenicidad. Alternativa: metotrexato 12,5–15 mg/semana.");
+    w.push("Dosis: azatioprina 2–2,5 mg/kg (SONIC); 1–1,5 mg/kg puede bastar para reducir inmunogenicidad."+(c.tpmt==="intermedia"?" Con TPMT intermedia: 50 % de la dosis.":"")+(mx?" Alternativa en EC: metotrexato 12,5–15 mg/semana.":""));
     w.push("Transaminasas en alza: medir 6-TGN/6-MMP; perfil hepatotóxico → azatioprina 25–33 % + alopurinol 100 mg.");
-    w.push("Hombre <35 años o VEB negativo: riesgo de linfoma hepatoesplénico T y linfoproliferación; valorar metotrexato o monoterapia con TDM.");
+    if(c.sex==="M"&&c.age<35)w.push("Hombre <35 años: riesgo de linfoma hepatoesplénico T con la combinación; conversarlo y valorar "+(mx?"metotrexato o ":"")+"infliximab solo con control de niveles.");
+    if(c.sex==="F"&&c.preg==="deseo")w.push("Deseo de embarazo: iniciar y estabilizar la tiopurina antes de concebir. Metotrexato contraindicado.");
+    if((c.pend||[]).includes("VEB"))w.push("VEB pendiente: si es negativo, no asociar tiopurina, sobre todo en hombres jóvenes.");
     w.push("Tras ≥6 meses de remisión libre de corticoides: retirar el inmunomodulador y mantener el anti-TNF (AGA R13–R14).");
     h+=`<div class="box"><h4>Terapia combinada</h4><p style="margin:0 0 8px;font-size:.88rem;color:var(--fg-2)"><b style="color:var(--fg)">Infliximab + tiopurina</b> ${c.dz==="cu"?"(UC SUCCESS: remisión libre de corticoides 40 % vs 22 % con infliximab solo)":"(SONIC: remisión libre de corticoides 57 % vs 44 % con infliximab solo)"}. Reduce anticuerpos antifármaco y aumenta niveles.</p>
-    ${R.comboWarn?`<div class="al a" style="margin-bottom:8px"><b class="ic">OJO</b><span>Este paciente tiene factores que desaconsejan la tiopurina (edad, neoplasia, VEB negativo, TPMT o fragilidad): preferir infliximab en monoterapia con TDM proactivo o metotrexato.</span></div>`:""}
     <ul class="why">${w.map(x=>`<li class="n">${x}</li>`).join("")}</ul>
     ${c.hist==="multi"?`<p class="note" style="margin-top:8px">Terapia avanzada combinada (dos biológicos o biológico + JAK): series observacionales en refractariedad o MEI no controlada; ECCO 2026 no la recomienda fuera de centro experto (PP9).</p>`:""}</div>`;
   }else if(c.hist==="multi"&&!R.rem){
