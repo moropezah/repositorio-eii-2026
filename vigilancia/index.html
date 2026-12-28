@@ -205,9 +205,11 @@ details.errata li{margin:4px 0}
 .chip.lrs{color:var(--verde);border-color:color-mix(in srgb,var(--verde) 50%,transparent)}
 .chip.isp{color:var(--marino);border-color:color-mix(in srgb,var(--marino) 45%,transparent)}
 .pie-n{font-size:.74rem;color:var(--fg-3);margin:6px 0 0}
-.mes-l{display:flex;flex-direction:column;gap:12px;padding:16px 18px;margin-bottom:14px}
-.mes-i{border-bottom:1px solid var(--line);padding-bottom:11px} .mes-i:last-child{border-bottom:0;padding-bottom:0}
-.mes-i h3{font-size:1rem;cursor:pointer} .mes-i .meta{font-size:.76rem;color:var(--fg-3);margin:2px 0 5px} .mes-i p{margin:0 0 4px;font-size:.9rem}
+.mes-l{display:flex;flex-direction:column;gap:16px;margin-bottom:22px}
+.mes-i{padding:16px 18px 14px;border-top:3px solid var(--line-2)}
+.mes-i.a-CU{border-top-color:var(--cu)} .mes-i.a-EC{border-top-color:var(--ec)} .mes-i.a-EII,.mes-i.a-CEP,.mes-i.a-Reservorio{border-top-color:var(--inv)}
+.mes-i h3{font-size:1.05rem} .mes-i h3[data-act]{cursor:pointer} .mes-i h3[data-act]:hover{text-decoration:underline}
+.mes-i .meta{font-size:.78rem;color:var(--fg-3);margin:4px 0 10px} .mes-i p{margin:0 0 10px;font-size:.9rem} .mes-i .acts{padding-top:2px}
 @media print{.top,.foot,.acts,.toast,.no-print,#drawerWrap{display:none!important} body{background:#fff;color:#000;font-size:11pt} main{max-width:none;padding:0} .panel{box-shadow:none;border-color:#ccc;background:#fff} .mes-i,.card,.kpi{break-inside:avoid}}
 /* tendencias */
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
@@ -276,6 +278,7 @@ dialog input{width:100%}
   .dl{grid-template-columns:1fr}
   .dl dt{margin-top:6px}
   .fund-tools{width:100%}
+  .mes-i .btn{min-height:38px;padding:7px 14px;font-size:.84rem}
 }
 /* En el iPhone, un campo con letra menor de 16 px hace que la página se agrande al tocarlo. */
 @media (max-width:860px){select,textarea,input[type=search],input[type=text],input[type=password]{font-size:16px}}
@@ -592,7 +595,9 @@ function avisoHTML(a){
   if (!esGrave(a)) return `<p class="errata">Fe de erratas de la revista${esc(txt.replace(/^Corrección publicada (el|en) /i,", "))}${doi?` · <a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">ver ↗</a>`:""}</p>`;
   return `<div class="corr"><b>⚠ ${esc(txt)}.</b> Revisa el aviso antes de citar o aplicar el artículo.${doi?` <a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">Ver aviso ↗</a>`:""}</div>`;
 }
-const gravesHTML = rs => rs.length ? `<div class="panel mes-l">${rs.map(r=>`<div class="mes-i"><h3 data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo)}</h3>${avisoHTML(r.aviso)}</div>`).join("")}</div>` : "";
+const mayus = t => t ? t.charAt(0).toUpperCase()+t.slice(1) : "";
+const mesActs = (doi, pmid) => doi||pmid ? `<div class="acts">${doi?`<a class="btn prim" href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">Abrir artículo ↗</a>`:""}${pmid?`<button class="btn" data-act="detalle" data-pmid="${pmid}">Ficha</button>`:""}</div>` : "";
+const gravesHTML = rs => rs.length ? `<div class="mes-l">${rs.map(r=>`<div class="panel mes-i a-${esc(r.area)}"><h3 data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo)}</h3>${avisoHTML(r.aviso)}</div>`).join("")}</div>` : "";
 const erratasHTML = rs => rs.length ? `<details class="errata no-print"><summary>Fe de erratas publicadas por las revistas · ${rs.length}</summary><ul>${rs.map(r=>`<li><a href="#" data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo.replace(/\.$/,""))}</a></li>`).join("")}</ul></details>` : "";
 const relHTML = r => r && r.relacion ? `<p class="rel"><b>Con lo previo:</b> ${esc(r.relacion)}</p>` : "";
 const tieneResumen = r => r.encontraron && !/^Sin resumen/.test(r.encontraron);
@@ -913,8 +918,8 @@ function vMes(){
   <div class="kpis"><div class="panel kpi"><div class="v num">${reg.length}</div><div class="l">artículos nuevos</div></div><div class="panel kpi"><div class="v num">${lect.length}</div><div class="l">de lectura obligatoria</div></div>
     <div class="panel kpi"><div class="v num">${nec}</div><div class="l">ensayos aleatorizados</div></div><div class="panel kpi"><div class="v num">${reg.filter(r=>r.tipo==="Metaanálisis/RS").length}</div><div class="l">metaanálisis y RS</div></div></div>`;
   h += gravesHTML(corr.filter(r=>esGrave(r.aviso)));
-  h += `<div class="grupo"><h2>Lectura obligatoria</h2></div>` + (lect.length ? `<div class="panel mes-l">${lect.map(l=>{ const [a,b]=partirCambia(l.cambia); return `<div class="mes-i"><h3 ${l.reg?`data-act="detalle" data-pmid="${l.reg.pmid}"`:""}>${esc(l.estudio)}</h3><div class="meta">${esc(l.area)} · ${esc(l.revista)} · ${esc(l.tipo)}</div><p>${esc(l.reg&&tieneResumen(l.reg)?l.reg.encontraron:l.hallazgo)}</p><p><b>¿Cambia la práctica? ${esc(a)}.</b> ${esc(b)}</p>${relHTML(l.reg)}</div>`; }).join("")}</div>` : `<div class="panel vacio">Este mes no hubo lectura imprescindible.</div>`);
-  for (const [n,rs] of grupos) h += `<div class="grupo"><h2>${n}</h2></div><div class="panel mes-l">${rs.map(r=>`<div class="mes-i"><h3 data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo)}</h3><div class="meta">${esc(r.revista)} · ${esc(r.tipo)} · puntaje ${r.puntaje}</div><p>${esc(r.encontraron)}</p>${r.ojo?`<p style="color:var(--fg-2)"><b>Ojo con:</b> ${esc(r.ojo)}</p>`:""}</div>`).join("")}</div>`;
+  h += `<div class="grupo"><h2>Lectura obligatoria</h2></div>` + (lect.length ? `<div class="mes-l">${lect.map(l=>{ const [a,b]=partirCambia(l.cambia); return `<div class="panel mes-i a-${esc(l.area)}"><h3 ${l.reg?`data-act="detalle" data-pmid="${l.reg.pmid}"`:""}>${esc(l.estudio)}</h3><div class="meta">${esc(l.area)} · ${esc(l.revista)} · ${esc(l.tipo)}</div><p>${esc(l.reg&&tieneResumen(l.reg)?l.reg.encontraron:l.hallazgo)}</p><p><b>¿Cambia la práctica? ${esc(a)}.</b> ${esc(mayus(b))}</p>${relHTML(l.reg)}${mesActs(l.doi, l.reg&&l.reg.pmid)}</div>`; }).join("")}</div>` : `<div class="panel vacio">Este mes no hubo lectura imprescindible.</div>`);
+  for (const [n,rs] of grupos) h += `<div class="grupo"><h2>${n}</h2></div><div class="mes-l">${rs.map(r=>`<div class="panel mes-i a-${esc(r.area)}"><h3 data-act="detalle" data-pmid="${r.pmid}">${esc(r.titulo)}</h3><div class="meta">${esc(r.revista)} · ${esc(r.tipo)} · puntaje ${r.puntaje}</div><p>${esc(r.encontraron)}</p>${r.ojo?`<p style="color:var(--fg-2)"><b>Ojo con:</b> ${esc(r.ojo)}</p>`:""}${mesActs(r.doi, r.pmid)}</div>`).join("")}</div>`;
   return h + `<p class="pie-n">Fuente: PubMed. Resúmenes hechos a partir del abstract; no reemplazan el texto completo.</p>` + erratasHTML(corr.filter(r=>!esGrave(r.aviso)));
 }
 function textoMes(){
