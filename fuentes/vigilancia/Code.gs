@@ -58,12 +58,14 @@ function leerTodo_() {
       'Ingreso': 'ingreso', 'Área': 'area', 'Pediatría': 'ped', 'Tipo': 'tipo', 'Fase (pipeline)': 'fase',
       'Nivel revista': 'nivel', 'Ajuste': 'ajuste', 'Puntaje': 'puntaje', 'Revista': 'revista', 'Título': 'titulo',
       'Autores': 'autores', 'Fecha e-pub': 'epub', 'Fecha revista': 'fecha', 'PMID': 'pmid', 'DOI': 'doi',
-      'Lectura obligatoria': 'lectura', '¿Cambia la práctica?': 'cambia', 'Nota': 'nota'
+      'Lectura obligatoria': 'lectura', '¿Cambia la práctica?': 'cambia', 'Nota': 'nota',
+      'Qué hicieron': 'hicieron', 'Qué encontraron': 'encontraron', 'Ojo con': 'ojo',
+      'Relación con lo previo': 'relacion', 'Etiquetas': 'etiquetas', 'Aviso': 'aviso'
     }, 'pmid'),
     lectura: filas_(ss.getSheetByName(HOJA_LECTURA), {
       'Corrida': 'semana', 'Semana': 'semana', 'Área': 'area', 'Estudio': 'estudio', 'Revista': 'revista', 'Tipo': 'tipo',
       'Hallazgo principal (según resumen PubMed)': 'hallazgo', '¿Cambia la práctica?': 'cambia', 'DOI': 'doi'
-    }, 'doi'),
+    }, 'estudio'),
     bitacora: filas_(ss.getSheetByName(HOJA_BITACORA), {
       'Fecha': 'fecha', 'Ventana (fecha de entrada a PubMed)': 'ventana', 'Fuente / consultas': 'fuente',
       'Registros recuperados': 'recuperados', 'Agregados al Registro': 'agregados', 'Lectura obligatoria': 'lectura', 'Notas': 'notas'
